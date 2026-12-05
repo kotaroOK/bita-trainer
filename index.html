@@ -16,50 +16,87 @@ h1{font-size:17px;margin:0;letter-spacing:.08em;padding:3px 12px;border:2px soli
 .target{font-size:13px;color:var(--mute)}
 .target b{color:var(--text);font-size:15px}
 .cab{background:#140d15;border:2px solid var(--neon);border-radius:14px;padding:10px 0 8px;box-shadow:0 0 14px rgba(255,47,185,.5),inset 0 0 12px rgba(255,47,185,.25)}
+/* 成功時の枠の光: 一瞬で明るくなり、ゆっくり元に戻る（実機のサイドランプのイメージ） */
+@keyframes cabFlare{0%{border-color:#ffe6f7;box-shadow:0 0 36px 8px rgba(255,120,220,.95),inset 0 0 28px rgba(255,140,225,.65)}
+  100%{border-color:var(--neon);box-shadow:0 0 14px rgba(255,47,185,.5),inset 0 0 12px rgba(255,47,185,.25)}}
+.cab.flare{animation:cabFlare .75s ease-out}
+.cab.flareP{animation:cabFlare 1.3s cubic-bezier(.3,0,.4,1)}
 canvas{display:block;width:100%;touch-action:none}
 .results{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 14px 0;text-align:center}
 .res{min-height:42px;border-radius:8px;background:#17151f;padding:4px 2px;font-size:12px;line-height:1.35;color:var(--mute)}
 .res .j{font-size:16px;font-weight:700;display:block}
 .res.bita .j{color:var(--ok)} .res.early .j{color:var(--early)} .res.late .j{color:var(--late)}
-.ctrl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+/* 操作パネル: 筐体の手前の金属パネルに、ストップボタン3つとその下にレバー */
+.ctrl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 8px;align-items:end;margin-top:12px;padding:14px 10px 8px;border-radius:14px;
+  background:linear-gradient(180deg,#3b3842 0,#24222a 14%,#17151c 100%);border-top:2px solid #8a8794;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -6px 12px rgba(0,0,0,.5),0 6px 14px rgba(0,0,0,.5)}
 button{font:inherit;color:inherit;border:none;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
-.stop{height:84px;border-radius:50%/40%;background:radial-gradient(circle at 50% 35%,#ff8094,#d0203f 60%,#8c0f26);box-shadow:0 6px 0 #5e0819,0 8px 14px rgba(0,0,0,.5);font-weight:700;font-size:15px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
-.stop small{display:block;font-size:11px;font-weight:400;opacity:.8}
-.stop.off{background:radial-gradient(circle at 50% 35%,#6b6680,#3b374b 70%);box-shadow:0 6px 0 #24212f,0 8px 14px rgba(0,0,0,.5);color:#bbb}
-.stop:active,.stop.pressed{transform:translateY(4px);box-shadow:0 2px 0 #5e0819,0 3px 6px rgba(0,0,0,.5)}
-.lever{grid-column:1/-1;height:58px;border-radius:12px;background:linear-gradient(#3a2240,#24142a);border:2px solid var(--neon);font-size:17px;font-weight:700;letter-spacing:.1em;color:#ffc2ec;box-shadow:0 4px 0 #12091a,0 0 10px rgba(255,47,185,.35)}
-.lever:active{transform:translateY(3px);box-shadow:0 1px 0 #12091a}
-.lever.dis{opacity:.45}
-.msg{text-align:center;color:var(--mute);font-size:12px;min-height:18px;margin-top:6px}
-section{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-top:12px;padding:10px 12px}
-section h2{font-size:14px;margin:0 0 8px;color:var(--mute);font-weight:600}
+/* ストップボタン: 中から光る赤い丸ボタン */
+.stop{background:none;padding:0;display:flex;flex-direction:column;align-items:center}
+.stop .cap{position:relative;display:block;width:74px;height:74px;border-radius:50%;
+  background:#0b0a0d;box-shadow:inset 0 2px 4px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.12)}
+.stop .cap::after{content:'';position:absolute;inset:3px;border-radius:50%;transition:transform .05s,background .08s,box-shadow .08s;
+  background:radial-gradient(circle at 50% 45%,#ffe4e4 0,#ff6a6a 20%,#ec1424 52%,#8a0010 100%);
+  box-shadow:inset 0 -5px 8px rgba(70,0,5,.6),inset 0 3px 3px rgba(255,255,255,.6),0 0 16px 3px rgba(255,30,50,.55)}
+.stop .cap i{position:absolute;left:20px;right:20px;top:12px;height:14px;border-radius:50%;z-index:1;pointer-events:none;
+  background:linear-gradient(rgba(255,255,255,.8),rgba(255,255,255,0))}
+.stop.off .cap::after{background:radial-gradient(circle at 50% 45%,#4a1f22 0,#2a0f12 60%,#140608 100%);
+  box-shadow:inset 0 -5px 8px rgba(0,0,0,.6),inset 0 2px 2px rgba(255,255,255,.12)}
+.stop.off .cap i{opacity:.35}
+.stop:active .cap::after,.stop.pressed .cap::after{transform:translateY(2px) scale(.97);box-shadow:inset 0 -2px 6px rgba(0,0,0,.6),inset 0 4px 8px rgba(0,0,0,.45)}
+.stop:active .cap i,.stop.pressed .cap i{transform:translateY(2px)}
+/* レバー: ストップボタンの下の横長の物理ボタン。筐体と同じ黒にネオンピンクの縁取り。押すと沈む */
+.lever{grid-column:1/-1;position:relative;height:62px;margin-top:4px;border-radius:14px;padding:4px;
+  background:linear-gradient(180deg,#2a282e,#050506);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 8px rgba(0,0,0,.7)}
+.lever .lvt{display:flex;align-items:center;justify-content:center;height:100%;border-radius:10px;transition:transform .05s,box-shadow .05s,border-color .12s;
+  background:linear-gradient(180deg,#2e1f31 0,#1a111c 50%,#120b13 100%);border:2px solid var(--neon);
+  box-shadow:0 4px 0 #3a0a2c,0 5px 3px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 10px rgba(255,47,185,.3),0 0 10px rgba(255,47,185,.45);
+  transform:translateY(-3px);font-size:20px;font-weight:800;letter-spacing:.3em;padding-left:.3em;color:#ff8fdc;text-shadow:0 0 8px rgba(255,47,185,.8)}
+.lever:active .lvt,.lever.pressed .lvt{transform:translateY(1px);box-shadow:0 0 0 #3a0a2c,inset 0 2px 5px rgba(0,0,0,.5),inset 0 0 10px rgba(255,47,185,.3),0 0 8px rgba(255,47,185,.4)}
+.lever.dis .lvt{border-color:#5a3a5c;color:#6e5870;text-shadow:none;transform:translateY(-1px);
+  box-shadow:0 2px 0 #241a26,0 3px 2px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}
+.msg{display:none}
+/* 成績・配列表・設定のパネル: 筐体と同じ黒地にネオンピンクの縁取り。見出しはタイトルと同じネオン看板 */
+section{background:#140d15;border:2px solid rgba(255,47,185,.75);border-radius:14px;margin-top:14px;padding:12px 12px 10px;
+  box-shadow:0 0 10px rgba(255,47,185,.3),inset 0 0 10px rgba(255,47,185,.12)}
+section h2,summary{display:inline-block;font-size:13px;margin:0 0 10px;padding:2px 10px;letter-spacing:.1em;font-weight:700;color:#ff8fdc;
+  border:1.5px solid var(--neon);border-radius:6px;text-shadow:0 0 6px rgba(255,47,185,.8);box-shadow:0 0 6px rgba(255,47,185,.4),inset 0 0 6px rgba(255,47,185,.25)}
+/* 数字は液晶の窓のような黒い枠の中に */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
-.stat{background:#17151f;border-radius:8px;padding:6px 2px}
-.stat .v{font-size:20px;font-weight:700}
-.stat .k{font-size:11px;color:var(--mute)}
-.hist{display:flex;align-items:flex-end;gap:4px;height:74px;margin:12px 0 2px}
+.stat{background:#0a0705;border:2px solid #2b2533;border-radius:8px;padding:7px 2px 6px;box-shadow:0 0 0 1px #4a3f56,inset 0 0 10px rgba(0,0,0,.9)}
+.stat .v{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 8px rgba(255,143,220,.55)}
+.stat .k{font-size:11px;color:var(--mute);margin-top:1px}
+.hist{display:flex;align-items:flex-end;gap:4px;height:74px;margin:14px 0 2px;padding:6px 6px 0;border-radius:8px;background:#0a0705;box-shadow:inset 0 0 10px rgba(0,0,0,.9)}
 .hist div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;color:var(--mute)}
-.hist i{display:block;width:100%;background:var(--early);border-radius:3px 3px 0 0;min-height:1px}
-.hist div.c i{background:var(--ok)} .hist div.l i{background:var(--late)}
-.hlab{display:flex;gap:4px;font-size:10px;color:var(--mute);text-align:center}
+.hist i{display:block;width:100%;background:var(--early);border-radius:3px 3px 0 0;min-height:1px;box-shadow:0 0 6px rgba(90,169,255,.6)}
+.hist div.c i{background:var(--ok);box-shadow:0 0 6px rgba(61,220,151,.6)} .hist div.l i{background:var(--late);box-shadow:0 0 6px rgba(255,181,71,.6)}
+.hlab{display:flex;gap:4px;font-size:10px;color:var(--mute);text-align:center;padding:3px 6px 0}
 .hlab span{flex:1}
 .recent{display:flex;flex-wrap:wrap;gap:3px;margin-top:10px}
-.recent i{width:10px;height:10px;border-radius:50%;background:#444}
-.recent i.b{background:var(--ok)} .recent i.e{background:var(--early)} .recent i.l{background:var(--late)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
-.row:first-of-type{border-top:none}
+.recent i{width:10px;height:10px;border-radius:50%;background:#2e2733}
+.recent i.b{background:var(--ok);box-shadow:0 0 4px var(--ok)} .recent i.e{background:var(--early);box-shadow:0 0 4px var(--early)} .recent i.l{background:var(--late);box-shadow:0 0 4px var(--late)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(255,47,185,.18);font-size:14px}
+section h2+.row,.row:first-of-type{border-top:none}
 .row .sub{font-size:11px;color:var(--mute)}
-select,input[type=range]{font:inherit;color:var(--text);background:#17151f;border:1px solid var(--line);border-radius:8px;padding:5px 8px}
-input[type=range]{padding:0;width:150px;accent-color:var(--accent)}
-.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{padding:6px 12px;background:#17151f;font-size:13px;touch-action:manipulation}
-.seg button.on{background:var(--accent);color:#fff}
-.sw{appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:13px;background:#3a3550;position:relative;cursor:pointer;flex:none}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
-.sw:checked{background:var(--accent)} .sw:checked::after{left:21px}
+select,input[type=range]{font:inherit;color:var(--text);background:#0a0705;border:1.5px solid rgba(255,47,185,.6);border-radius:8px;padding:5px 8px}
+input[type=range]{padding:0;width:150px;border:none;background:none;accent-color:var(--accent)}
+/* 切り替えボタン: 黒地に、選んだものだけネオンピンクで光る */
+.seg{display:flex;border:1.5px solid rgba(255,47,185,.6);border-radius:8px;overflow:hidden;background:#0a0705}
+.seg button{padding:6px 12px;background:#0a0705;font-size:13px;color:var(--mute);touch-action:manipulation;border-left:1px solid rgba(255,47,185,.2)}
+.seg button:first-child{border-left:none}
+.seg button.on{background:linear-gradient(180deg,#ff5cc9,#e0158f);color:#fff;text-shadow:0 0 4px rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 10px rgba(255,47,185,.6)}
+/* スイッチ: オフは黒い溝、オンはピンクに光る */
+.sw{appearance:none;-webkit-appearance:none;width:46px;height:26px;border-radius:13px;background:#0a0705;border:1.5px solid #4a3f56;position:relative;cursor:pointer;flex:none;box-shadow:inset 0 2px 4px rgba(0,0,0,.8)}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:linear-gradient(180deg,#d8d2dc,#8e8794);transition:left .15s}
+.sw:checked{background:#3a0a2c;border-color:var(--neon);box-shadow:inset 0 2px 4px rgba(0,0,0,.6),0 0 8px rgba(255,47,185,.6)}
+.sw:checked::after{left:22px;background:radial-gradient(circle at 40% 35%,#fff,#ff8fdc 45%,#ff2fb9);box-shadow:0 0 8px #ff2fb9}
 .small{font-size:12px;color:var(--mute);line-height:1.6}
-.btn2{background:#3a3550;border-radius:8px;padding:6px 10px;font-size:12px;touch-action:manipulation}
-summary{font-size:14px;color:var(--mute);font-weight:600;cursor:pointer;padding:2px 0}
+.btn2{background:#0a0705;border:1.5px solid rgba(255,47,185,.6);color:#ff8fdc;border-radius:8px;padding:6px 12px;font-size:12px;touch-action:manipulation}
+.btn2:active{background:#3a0a2c}
+summary{cursor:pointer;margin:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:" ▼";font-size:10px}
+details[open] summary::after{content:" ▲"}
 .rt{display:grid;grid-template-columns:30px repeat(3,1fr);gap:3px 6px;align-items:center;margin-top:10px}
 .rt .h{text-align:center;font-weight:700;color:#ff8fdc;font-size:15px}
 .rt .no{width:26px;height:26px;border-radius:50%;background:var(--neon);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
@@ -78,17 +115,12 @@ summary{font-size:14px;color:var(--mute);font-weight:600;cursor:pointer;padding:
 .mini .cell.tg{background:rgba(255,236,140,.35);box-shadow:inset 0 0 0 2px #ffcc00,0 0 8px #ffd400}
 .mini .cell img{width:50px;height:34px;object-fit:contain;display:block}
 .mini .cell .q{font-size:18px;font-weight:900;color:#5a4a60}
-.oinfo{flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;gap:8px}
-.chips{display:flex;gap:6px;justify-content:center;align-items:center;min-height:28px}
-.chip{padding:3px 12px;border-radius:999px;font-weight:800;font-size:15px;letter-spacing:.04em;white-space:nowrap}
-.chip.p{background:var(--neon);color:#fff;box-shadow:0 0 8px rgba(255,47,185,.65)}
-.chip.y{background:#ffe14d;color:#2a1a00;box-shadow:0 0 8px rgba(255,212,0,.6)}
-.chip.idle{border:1px dashed #6b4a72;color:var(--mute);font-weight:600;font-size:13px}
-.gs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.gs div{background:#140d15;border:1px solid var(--line);border-radius:8px;padding:4px 0 3px}
-.gs .v{font:700 20px/1.1 ui-monospace,SFMono-Regular,Consolas,monospace;color:#fff}
-.gs .v.hot{color:#ffe14d;text-shadow:0 0 8px rgba(255,200,0,.7)}
-.gs .k{font-size:10px;white-space:nowrap;color:var(--mute);margin-top:1px}
+/* 液晶風の表示 */
+/* ドットマトリクス液晶（文字は canvas に点で描く） */
+.lcd{flex:1;min-width:0;align-self:stretch;position:relative;overflow:hidden;border-radius:6px;border:3px solid #2b2533;box-shadow:0 0 0 1px #6a5f78,inset 0 0 16px rgba(0,0,0,.95);background:#0a0705;padding:5px}
+.lcd::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,0) 38%);pointer-events:none}
+.lcd canvas{display:block;width:100%;height:100%}
+@media (max-width:420px){.order{gap:10px;padding:8px}.mini{grid-template-columns:repeat(3,42px);gap:4px}.mini .cell img{width:40px;height:30px}}
 .hide{display:none!important}
 kbd{background:#17151f;border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:11px}
 </style>
@@ -101,7 +133,7 @@ kbd{background:#17151f;border:1px solid var(--line);border-radius:4px;padding:0 
   </header>
 
   <div class="modebar"><div class="seg" id="optMode"><button data-v="practice">練習モード</button><button data-v="game">ゲームモード</button></div></div>
-  <div class="order" id="order"><div class="mini" id="mini"></div><div class="oinfo"><div class="chips" id="orderChips"></div><div class="gs" id="gStats"></div></div></div>
+  <div class="order" id="order"><div class="mini" id="mini"></div><div class="lcd" id="lcd"><canvas id="lcdCv"></canvas></div></div>
   <div class="cab">
     <canvas id="cv"></canvas>
     <div class="results">
@@ -110,12 +142,12 @@ kbd{background:#17151f;border:1px solid var(--line);border-radius:4px;padding:0 
   </div>
 
   <div class="ctrl">
-    <button class="stop off" id="stop0">左<small>Z / 1</small></button>
-    <button class="stop off" id="stop1">中<small>X / 2</small></button>
-    <button class="stop off" id="stop2">右<small>C / 3</small></button>
-    <button class="lever" id="lever">レバー（スタート）</button>
+    <button class="stop off" id="stop0" aria-label="左ストップ"><span class="cap"><i></i></span></button>
+    <button class="stop off" id="stop1" aria-label="中ストップ"><span class="cap"><i></i></span></button>
+    <button class="stop off" id="stop2" aria-label="右ストップ"><span class="cap"><i></i></span></button>
+    <button class="lever" id="lever" aria-label="レバー（スタート）"><span class="lvt">START</span></button>
   </div>
-  <div class="msg" id="msg">レバー（Space / Enter）でスタート</div>
+  <div class="msg" id="msg">レバーでスタート</div>
 
   <section>
     <h2>成績</h2>
@@ -172,10 +204,13 @@ const STAGGER = 35;        // リール間の始動ずれ ms
 const SYM = {'7':'赤7', S:'白7', B:'BAR', E:'ベル', P:'リプレイ', W:'スイカ', C:'チェリー'};
 const TARGETS = Object.keys(SYM);
 // オリジナル配列（インデックスが大きいほど上。各リール20コマ）
-// 左・右: 赤7×1, 白7×1, BAR×1, ベル×5, リプレイ×6, スイカ×3, チェリー×3
-// 中リール（上から）: リプ ベル ベル 白7 スイカ チェリー リプ リプ ベル ベル BAR スイカ リプ 赤7 チェリー リプ ベル リプ スイカ チェリー
-//   = 赤7×1, 白7×1, BAR×1, ベル×5, リプレイ×6, スイカ×3, チェリー×3（リプ・ベル・ベルが白7の上とBARの上の2か所）
-const STRIPS = ['7PEWPCBPESPWEPCPEWCE', 'CWPEPC7PWBEEPPCWSEEP', '7WPEBPCESPWEPPCPEWEC'];
+// スマスロに多い 20 コマ。実機の作りに合わせて、リプレイとベルはどこで押しても4コマすべりで引き込める
+// 5 コマ以内の間隔に置き、同じ図柄は隣り合わせない（中リールの「リプ・ベル・ベル・BAR」のベル2連だけ例外）。
+// チェリーは左リール中心（中・右は1個だけ）
+// 左: 赤7×1, 白7×1, BAR×1, リプレイ×5, ベル×5, スイカ×4, チェリー×3
+// 中: 赤7×1, 白7×1, BAR×1, リプレイ×5, ベル×7, スイカ×4, チェリー×1（上から リプ ベル ベル BAR リプ の並びあり）
+// 右: 赤7×1, 白7×1, BAR×1, リプレイ×6, ベル×6, スイカ×4, チェリー×1
+const STRIPS = ['7PCEWPEBCPEWSPECWPEW', 'WESPWEPW7EPWECEPBEEP', 'EPWBEPCEWPE7PWESPEWP'];
 STRIPS.forEach(s => { if (s.length !== N) throw new Error('strip length'); });
 // 中段の図柄インデックス c に対し、上段 = c+1、下段 = c-1（リールは上→下に流れる）
 const ROWOFF = {over: 2, top: 1, mid: 0, bot: -1, under: -2};   // 枠上 = 上段の1コマ上、枠下 = 下段の1コマ下
@@ -212,7 +247,14 @@ function pos(r, t) {
   if (r.state === 'stopped') return r.stopS;
   const s = spinPos(r, t);
   if (r.state === 'stopping') {
-    if (s >= r.stopS) { r.state = 'stopped'; r.bounceT = t; onReelStopped(); return r.stopS; }
+    if (s >= r.stopS) {
+      r.state = 'stopped'; r.bounceT = t;
+      if (r.flashRow) {   // ビタ: 止まった瞬間に全リールのランプを一瞬消して溜め、そのあと光と音
+        holdT = t; r.flashT = t + HOLD_MS; r.flashY = rowRect(r.flashRow); r.flashRow = null;
+        const f = r.onHit; r.onHit = null; if (f) setTimeout(f, HOLD_MS);
+      }
+      onReelStopped(); return r.stopS;
+    }
     return s;
   }
   return s;
@@ -235,7 +277,7 @@ function lever() {
   }
   let k = 0;
   reels.forEach((r, i) => {
-    r.result = null;
+    r.result = null; r.flashRow = null; r.flashT = -1e9; r.onHit = null;
     if (!game.used[i]) return;
     r.s0 = r.stopS; r.t0 = t + (k++) * STAGGER; r.v = S.rpm * N / 60000; r.state = 'spin';
   });
@@ -243,7 +285,7 @@ function lever() {
   if (S.target === 'random' || game.oreel >= 0) renderReelTable();
   for (let i = 0; i < 3; i++) renderResult(i);
   updateButtons();
-  beep(220, .06, 'triangle', .15);
+  leverSound();
   dirty = true;
 }
 
@@ -263,7 +305,7 @@ function press(i, ts) {
   const T = game.target, off = game.off, msK = game.msK;
   if (game.oreel >= 0 && i !== game.oreel) {   // ゲームモードの指示外リールは押した位置にそのまま止める（判定なし）
     r.stopS = c; r.state = 'stopping'; r.result = {skip: true};
-    renderResult(i); updateButtons(); tone(300, 0, .05, 'triangle', .06); dirty = true;
+    renderResult(i); updateButtons(); stopSound(); dirty = true;
     return;
   }
   // 判定: 狙い図柄が指定段に止まる押し位置 (cs-1, cs] の中心からのズレ
@@ -283,19 +325,27 @@ function press(i, ts) {
   r.state = 'stopping';
   r.result = {koma, ms, slip};
   game.res.push(koma);
+  if (koma === 0) r.flashRow = game.row;
+  const perfect = Math.abs(ms) <= msK / 4;   // ビタの中でも中心に近い（猶予の内側半分）
+  // ビタの光・音・液晶・枠の光は、リールが止まってランプが一瞬消えた「溜め」のあとに出す（r.onHit）
   if (game.oreel >= 0) {   // ゲームモード: ビタ（0コマ）だけ成功。成績はゲーム用に別記録
     const G = ST.g;
     G.n++;
     if (koma === 0) { G.ok++; G.streak++; G.best = Math.max(G.best, G.streak); } else G.streak = 0;
     save(); renderGStats(); renderResult(i); updateButtons();
-    if (koma === 0) { bitaChime(1); if (G.streak % 5 === 0) bitaFanfare(); } else missClick();
+    stopSound();
+    if (koma === 0) {
+      const fan = G.streak % 5 === 0;
+      r.onHit = () => { lcdResult(koma, ms, msK); cabFlare(perfect); zukyun(1); if (fan) bitaFanfare(); };
+    } else lcdResult(koma, ms, msK);
     dirty = true;
     return;
   }
   record(i, koma, ms);
   renderResult(i);
   updateButtons();
-  if (koma === 0) bitaChime(game.res.filter(k => k === 0).length); else missClick();
+  stopSound();
+  if (koma === 0) { const n = game.res.filter(k => k === 0).length; r.onHit = () => { cabFlare(perfect); zukyun(n); }; }
   dirty = true;
 }
 function onReelStopped() {
@@ -598,6 +648,64 @@ function posPure(r, t) {
   return r.state === 'stopping' ? Math.min(s, r.stopS) : s;
 }
 
+// ===== ビタ演出（実機のリールバックライト風）=====
+// リールの裏のランプを点滅させるイメージ: 止めた図柄のコマだけ裏から明るく照らされ、
+// ほかのコマは消灯して暗くなる。それを「パッ・パッ・パーッ」と3回点滅させてから元に戻す
+const FLASH_MS = 1100;
+// 溜め: ビタで止まった瞬間、全リールのバックライトを一瞬だけ消灯（無音）してから光と音を出す
+const HOLD_MS = 90;
+let holdT = -1e9;
+// 筐体のネオン枠を一度だけ強く光らせてから元の明るさへ戻す（点滅はしない）。PERFECT は長め
+function cabFlare(perfect) {
+  const c = document.querySelector('.cab');
+  c.classList.remove('flare', 'flareP'); void c.offsetWidth;
+  c.classList.add(perfect ? 'flareP' : 'flare');
+}
+const rowRect = row => row === 'over' ? [-PEEK, PEEK] : row === 'under' ? [WIN, PEEK] : [ROWIDX[row] * ch, ch];
+// 点滅の明るさ（0 = 消灯、1 = 点灯）。ランプらしく点く・消えるは一瞬
+function lampLevel(ms) {
+  const blink = [[0, 110], [190, 300], [380, 1100]];   // 点灯している区間 [開始, 終了] ms
+  for (const [a, b] of blink) {
+    if (ms >= a && ms < b) {
+      const on = Math.min(1, (ms - a) / 18);              // 点く瞬間
+      const off = b === 1100 ? Math.min(1, (b - ms) / 450) : Math.min(1, (b - ms) / 18);   // 最後はゆっくり消える
+      return Math.min(on, off);
+    }
+  }
+  return 0;
+}
+// リールの中（クリップ内）: ほかのコマを暗く、止めたコマを裏から照らす
+function flashInner(r, x, e) {
+  const ms = e * FLASH_MS, lv = lampLevel(ms);
+  const fade = ms < 680 ? 1 : Math.max(0, 1 - (ms - 680) / 420);   // 消灯（暗くする）の強さ。最後に元へ戻る
+  const [y, h] = r.flashY;
+  ctx.save();
+  // 消灯: 止めたコマ以外を暗く
+  ctx.fillStyle = `rgba(8,4,10,${.62 * fade})`;
+  ctx.fillRect(x, -PEEK, rw, y + PEEK); ctx.fillRect(x, y + h, rw, H - (y + PEEK + h));
+  // 止めたコマは消灯中も少し暗く、点灯で裏から照らされる
+  ctx.fillStyle = `rgba(8,4,10,${.35 * fade * (1 - lv)})`; ctx.fillRect(x, y, rw, h);
+  if (lv > 0) {
+    ctx.globalCompositeOperation = 'lighter';
+    const cx = x + rw / 2, cy = y + h / 2;
+    const g = ctx.createRadialGradient(cx, cy, h * .1, cx, cy, rw * .62);
+    g.addColorStop(0, `rgba(255,244,214,${.42 * lv})`); g.addColorStop(.7, `rgba(255,226,170,${.2 * lv})`); g.addColorStop(1, 'rgba(255,210,150,0)');
+    ctx.fillStyle = g; ctx.fillRect(x, y, rw, h);
+    // 照らされたコマの上下にもれる光
+    ctx.fillStyle = `rgba(255,230,180,${.12 * lv})`;
+    ctx.fillRect(x, y - h * .12, rw, h * .12); ctx.fillRect(x, y + h, rw, h * .12);
+  }
+  ctx.restore();
+}
+// 枠（クリップ外）: 窓まわりのランプも点滅に合わせて白っぽく光る
+function flashOuter(r, x, e) {
+  const lv = lampLevel(e * FLASH_MS);
+  if (lv <= 0) return;
+  ctx.save();
+  ctx.strokeStyle = `rgba(255,236,250,${.85 * lv})`; ctx.shadowColor = '#ff7fd6'; ctx.shadowBlur = 16 * lv; ctx.lineWidth = 3;
+  ctx.strokeRect(x - 1, 1, rw + 2, WIN - 2);
+  ctx.restore();
+}
 function draw(t) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.clearRect(0, 0, W, H);
@@ -633,6 +741,9 @@ function draw(t) {
     ctx.fillStyle = S.assist ? 'rgba(15,8,18,.5)' : 'rgba(15,8,18,.92)';
     ctx.fillRect(x, -PEEK, rw, PEEK); ctx.fillRect(x, WIN, rw, PEEK);
     if (!(game ? game.used[i] : S.reels[i])) { ctx.fillStyle = 'rgba(20,12,22,.65)'; ctx.fillRect(x, -PEEK, rw, H); }
+    const fe = (t - r.flashT) / FLASH_MS;   // ビタ演出の進み具合 0→1
+    if (fe >= 0 && fe < 1) { flashInner(r, x, fe); moving = true; }
+    if (t - holdT < HOLD_MS) { ctx.fillStyle = 'rgba(6,3,8,.72)'; ctx.fillRect(x, -PEEK, rw, H); moving = true; }   // 溜めの消灯
     ctx.restore();
     // ネオン枠（表示窓）
     ctx.save();
@@ -643,6 +754,7 @@ function draw(t) {
       ctx.strokeRect(x - 2, 0, rw + 4, WIN);
     }
     ctx.restore();
+    if (fe >= 0 && fe < 1) flashOuter(r, x, fe);
   }
   if (gm) {   // ゲームモード: 指示リールの指示段だけ枠で示す（補助オン時）。指示前は何も出さない
     if (oreel >= 0 && S.assist) {
@@ -672,27 +784,124 @@ function frame() {
   const t = performance.now();
   frameDt = lastFrameT ? Math.max(4, Math.min(34, t - lastFrameT)) : 16.7; lastFrameT = t;
   buildStrips();
-  if (dirty || anyMoving() || reels.some(r => t - r.bounceT < 160)) { draw(t); dirty = false; }
+  if (dirty || anyMoving() || reels.some(r => t - r.bounceT < 160 || t - r.flashT < FLASH_MS + 20) || t - holdT < HOLD_MS + 20) { draw(t); dirty = false; }
   requestAnimationFrame(frame);
 }
 
 // ===== 音 =====
-let AC = null;
-function initAudio() { if (!AC && S.sound) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); }
-function beep(f, d, type, vol) {
-  if (!S.sound || !AC) return;
-  const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
-  o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .02);
+// すべて Web Audio で合成したオリジナルの音（実機の音源は使っていない）
+let AC = null, OUT = null, ECHO = null, NOISE = null;
+function initAudio() {
+  if (!AC && S.sound) {
+    try {
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      // 全体: マスター → コンプレッサー（音割れ防止）→ 出力。ECHO は成功音用の短いエコー
+      const comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6;
+      OUT = AC.createGain(); OUT.gain.value = .9; OUT.connect(comp).connect(AC.destination);
+      ECHO = AC.createDelay(1); ECHO.delayTime.value = .16;
+      const fb = AC.createGain(); fb.gain.value = .33; const wet = AC.createGain(); wet.gain.value = .35;
+      ECHO.connect(fb).connect(ECHO); ECHO.connect(wet).connect(OUT);
+      NOISE = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
+      const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    } catch (e) { AC = null; }
+  }
+  if (AC && AC.state === 'suspended') AC.resume();
 }
+const sndOK = () => S.sound && AC && OUT;
 // 音を1つ予約して鳴らす（速い立ち上がり＋指数減衰）。delay は秒
 function tone(f, delay, d, type, vol) {
-  if (!S.sound || !AC) return;
+  if (!sndOK()) return;
   const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
   o.type = type; o.frequency.value = f;
   g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .006);
   g.gain.exponentialRampToValueAtTime(.0001, t + d);
-  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .03);
+  o.connect(g).connect(OUT); o.start(t); o.stop(t + d + .03);
+}
+// フィルターを通したノイズ（メカっぽい「ガコッ」「シャッ」用）
+function noise(delay, d, vol, type, freq, q) {
+  if (!sndOK()) return;
+  const t = AC.currentTime + delay, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = NOISE; f.type = type; f.frequency.value = freq; f.Q.value = q || 1;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  s.connect(f).connect(g).connect(OUT); s.start(t, Math.random() * .5); s.stop(t + d + .02);
+}
+// 音程が滑る音（f0 → f1）
+function sweep(f0, f1, delay, d, type, vol, dest) {
+  if (!sndOK()) return;
+  const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .008);
+  g.gain.setValueAtTime(vol, t + d * .45); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g).connect(dest || OUT); o.start(t); o.stop(t + d + .03);
+  return o;
+}
+// レバー「ガシャッ」＋リール始動
+function leverSound() {
+  noise(0, .05, .5, 'bandpass', 2600, 1.2);
+  noise(.012, .14, .35, 'lowpass', 700);
+  sweep(160, 55, 0, .12, 'sine', .45);
+}
+// 停止ボタン「カコッ」（リールが止まるメカ音）
+function stopSound() {
+  noise(0, .03, .55, 'bandpass', 3200, 2);
+  noise(0, .07, .3, 'bandpass', 900, 1.5);
+  sweep(190, 70, 0, .07, 'sine', .5);
+}
+// ビタ成功「ズギューン＋キラキラ」
+//  1) ズ: 深くてきれいな低音のドスン（ノイズは控えめ）
+//  2) ギューン: 歪ませず、少しずらした2本の音を柔らかいフィルターで落としていく
+//  3) キラキラ: 少し遅れて明るい和音のアルペジオと、高音のきらめきがエコーで残る（ご褒美感）
+// n 回目のビタほど全体が少し高くなる
+function zukyun(n) {
+  if (!sndOK()) return;
+  const k = [1, 1.12, 1.26][Math.min(n, 3) - 1] || 1;
+  const t = AC.currentTime, L = 1.0;
+  // 1) ズ
+  sweep(150, 42, 0, .28, 'sine', .7);
+  noise(0, .05, .18, 'lowpass', 1800);
+  // 2) ギューン
+  const bus = AC.createGain(), lp = AC.createBiquadFilter();
+  lp.type = 'lowpass'; lp.Q.value = 2;
+  lp.frequency.setValueAtTime(5200, t + .03); lp.frequency.exponentialRampToValueAtTime(800, t + L);
+  bus.gain.setValueAtTime(.0001, t + .03); bus.gain.exponentialRampToValueAtTime(.15, t + .05);
+  bus.gain.setValueAtTime(.15, t + L * .35); bus.gain.exponentialRampToValueAtTime(.0001, t + L);
+  bus.connect(lp); lp.connect(OUT); lp.connect(ECHO);
+  const oscs = [[1700, 'sawtooth', .7], [1712, 'triangle', 1]].map(([f, type, v]) => {
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f * k, t + .03);
+    o.frequency.exponentialRampToValueAtTime(f * k * .26, t + L);
+    g.gain.value = v; o.connect(g).connect(bus); o.start(t + .03); o.stop(t + L + .05);
+    return o;
+  });
+  const lfo = AC.createOscillator(), lg = AC.createGain();
+  lfo.frequency.value = 13; lg.gain.setValueAtTime(5, t); lg.gain.linearRampToValueAtTime(45 * k, t + L);
+  lfo.connect(lg); oscs.forEach(o => lg.connect(o.frequency));
+  lfo.start(t); lfo.stop(t + L + .05);
+  // 3) キラキラ: ド・ミ・ソ・ドを駆け上がる鈴の音と、きらめく高音
+  [1046.5, 1318.5, 1568, 2093].forEach((f, i) => bellE(f * k, .16 + i * .05, .55, .07));
+  shimmer(4186 * k, .32, .9, .025);
+}
+// エコー付きの鈴の音（ECHO にも送る）
+function bellE(f, delay, d, vol) {
+  if (!sndOK()) return;
+  [[1, 'sine', 1], [2, 'sine', .3], [3.01, 'triangle', .1]].forEach(([m, type, v]) => {
+    const tt = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.value = f * m;
+    g.gain.setValueAtTime(.0001, tt); g.gain.exponentialRampToValueAtTime(vol * v, tt + .005);
+    g.gain.exponentialRampToValueAtTime(.0001, tt + d * (m === 1 ? 1 : .5));
+    o.connect(g); g.connect(OUT); g.connect(ECHO); o.start(tt); o.stop(tt + d + .03);
+  });
+}
+// 少しずらした2つの高音でゆらぐ「キラーン」
+function shimmer(f, delay, d, vol) {
+  if (!sndOK()) return;
+  [f, f * 1.004].forEach(fr => {
+    const tt = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+    o.type = 'sine'; o.frequency.value = fr;
+    g.gain.setValueAtTime(.0001, tt); g.gain.exponentialRampToValueAtTime(vol, tt + .03);
+    g.gain.exponentialRampToValueAtTime(.0001, tt + d);
+    o.connect(g); g.connect(OUT); g.connect(ECHO); o.start(tt); o.stop(tt + d + .03);
+  });
 }
 // ベル風の音（基音＋高めの倍音を重ねてキラッとさせる）
 function bell(f, delay, d, vol) {
@@ -700,19 +909,12 @@ function bell(f, delay, d, vol) {
   tone(f * 2, delay, d * .6, 'sine', vol * .35);
   tone(f * 3.01, delay, d * .35, 'triangle', vol * .12);
 }
-// ビタ成功チャイム。同じゲームで n 回目のビタほど音程が上がる
-const BITA_NOTES = [[1046.5, 1568], [1318.5, 2093], [1568, 2637]]; // C6→G6, E6→C7, G6→E7
-function bitaChime(n) {
-  const [a, b] = BITA_NOTES[Math.min(n, 3) - 1];
-  bell(a, 0, .35, .16); bell(b, .07, .55, .16);
-}
-// 全リールビタのファンファーレ（上昇アルペジオ＋和音）
+// 全リールビタ・5連続成功のファンファーレ（ズキューンの後に上昇アルペジオ＋和音）
 function bitaFanfare() {
-  [1046.5, 1318.5, 1568, 2093].forEach((f, k) => bell(f, .12 + k * .075, .4, .13));
-  [1046.5, 1318.5, 1568, 2093].forEach(f => bell(f, .45, 1.1, .07));
+  const d0 = .85;
+  [1046.5, 1318.5, 1568, 2093].forEach((f, k) => bell(f, d0 + k * .075, .4, .13));
+  [1046.5, 1318.5, 1568, 2093].forEach(f => bell(f, d0 + .33, 1.1, .07));
 }
-// ハズレ時の短く控えめな停止音
-function missClick() { tone(420, 0, .06, 'square', .05); }
 
 // ===== UI =====
 function $(id) { return document.getElementById(id); }
@@ -720,9 +922,161 @@ let msgTimer = 0;
 function msg(t) { $('msg').textContent = t; clearTimeout(msgTimer); }
 function renderGStats() {
   const G = ST.g;
-  const rate = G.n ? Math.round(100 * G.ok / G.n) + '%' : '--';
-  $('gStats').innerHTML = `<div><div class="v">${rate}</div><div class="k">成功率</div></div>`
-    + `<div><div class="v${G.streak >= 3 ? ' hot' : ''}">${G.streak}</div><div class="k">連続・最高 ${G.best}</div></div>`;
+  // 成功率などは画面に出さない（記録だけ残す）
+}
+// ===== ドットマトリクス液晶 =====
+// 丸い点の格子に文字と演出を描く。点滅はさせず、光が広がる・流れる動きで見せる
+let LCD_COLS = 64, LCD_ROWS = 24;
+// 色は上→下のグラデーション [上, 下]。READY は狙う図柄の色に合わせる
+const LCD_TGT = {
+  '7': [[255, 140, 120], [235, 25, 35]],     // 赤7
+  S: [[255, 255, 255], [110, 140, 255]],     // 白7（白→青）
+  B: [[255, 255, 255], [135, 135, 150]],     // BAR（白→銀）
+};
+const LCD_HIT = [[255, 250, 205], [255, 165, 20]];   // GREAT / PERFECT 共通の金色
+const LCD_MISS = [[105, 105, 120], [70, 70, 85]];
+const mixC = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+const gradAt = (gr, y, R) => mixC(gr[0], gr[1], Math.min(1, Math.max(0, y / (R - 1))));
+
+// --- 文字のマスク（文字の幅 tw × 液晶の行数）---
+const lcdMasks = {};
+function lcdMask(text, tw, th) {
+  const mk = text + '|' + tw + 'x' + th;
+  if (lcdMasks[mk]) return lcdMasks[mk];
+  const c = document.createElement('canvas'); c.width = tw; c.height = th;
+  const g = c.getContext('2d');
+  let fs = Math.min(34, Math.round(th * .7));
+  // 長い英単語は太すぎると点がつぶれるので、文字数で太さを変える
+  const font = s => `${text.length >= 6 ? 700 : 900} ${s}px ${text.length >= 6 ? 'Arial,"Helvetica Neue"' : '"Arial Black"'},"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif`;
+  g.font = font(fs);
+  while (fs > 7 && g.measureText(text).width > tw - 2) g.font = font(--fs);
+  g.fillStyle = '#000'; g.fillRect(0, 0, tw, th);
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(text, tw / 2, th / 2 + 1);
+  const d = g.getImageData(0, 0, tw, th).data, m = new Uint8Array(tw * th);
+  for (let i = 0; i < m.length; i++) m[i] = d[i * 4] > 120 ? 1 : 0;
+  return (lcdMasks[mk] = m);
+}
+// 成功時に中心から飛び散る光の粒
+function lcdParts(n) {
+  const a = [];
+  for (let i = 0; i < n; i++) a.push({th: Math.random() * Math.PI * 2, sp: .03 + Math.random() * .06, life: 450 + Math.random() * 550, d: Math.random() * 120});
+  return a;
+}
+// 経過時間 el のときの点の色の表（null は消灯）を作る
+function lcdFrame(cur, text, el) {
+  const {kind, tgt, parts} = cur, C = LCD_COLS, R = LCD_ROWS, dots = new Array(C * R).fill(null);
+  if (kind === 'idle' || !text) return dots;   // 指示前は何も出さない
+  const cx = (C - 1) / 2, cy = (R - 1) / 2;
+  const put = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && x < C && y >= 0 && y < R) dots[y * C + x] = c; };
+  const hit = kind === 'perfect' || kind === 'great';
+  if (hit) {
+    // PERFECT は最初の一瞬だけ全点灯でピカッ（1回だけ）
+    if (kind === 'perfect' && el < 90) return dots.fill([255, 236, 175]);
+    // 中心から広がる光の輪（PERFECT は2重）
+    for (const [delay, w] of kind === 'perfect' ? [[0, 1.6], [130, 1.1]] : [[0, 1.3]]) {
+      const t = el - delay; if (t < 0 || t > 560) continue;
+      const rad = t * .095, fade = 1 - t / 560;
+      for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) {
+        const dd = Math.abs(Math.hypot(x - cx, (y - cy) * 1.1) - rad);
+        if (dd < w) dots[y * C + x] = mixC([255, 150, 20], [255, 250, 210], fade).map(v => v * (.35 + .65 * fade) * (1 - dd / w * .5));
+      }
+    }
+    // 飛び散る粒（だんだん減速して消える）
+    for (const p of parts) {
+      const t = el - p.d; if (t < 0 || t > p.life) continue;
+      const k = t / p.life, r = p.sp * t * (1 - k * .5);
+      put(cx + Math.cos(p.th) * r, cy + Math.sin(p.th) * r * .9, mixC([255, 255, 230], [255, 140, 0], k).map(v => v * (1 - k * .75)));
+    }
+    // 外周を光が走る（電飾のチェイス）
+    if (el > 250) {
+      const per = [];
+      for (let x = 0; x < C; x++) per.push([x, 0]);
+      for (let y = 1; y < R; y++) per.push([C - 1, y]);
+      for (let x = C - 2; x >= 0; x--) per.push([x, R - 1]);
+      for (let y = R - 2; y > 0; y--) per.push([0, y]);
+      const sh = Math.floor(el / 40);
+      per.forEach(([x, y], i) => { const m = (i + sh) % 9; if (m < 3) dots[y * C + x] = m === 2 ? [255, 235, 160] : [190, 120, 20]; });
+    }
+  }
+  // 文字（成功はズームイン、MISS は上から落ちてくる、READY は左から書き出す）
+  const tw = C - 4, mask = lcdMask(text, tw, R);
+  let s = 1, dy = 0, wipe = C + 2;
+  if (hit) s = el < 220 ? 1 + 1.1 * Math.pow(1 - el / 220, 2) : 1;
+  else if (kind === 'miss') {
+    const k = Math.min(1, el / 240); dy = -R * (1 - k) * (1 - k);
+    if (el > 240 && el < 380) dy = -Math.sin((el - 240) / 140 * Math.PI) * 1.5;
+  } else if (kind === 'ready') wipe = el / 240 * (C + 2);
+  const gr = hit ? LCD_HIT : kind === 'miss' ? LCD_MISS : (LCD_TGT[tgt] || LCD_TGT['7']);
+  const band = hit && el > 450 ? ((el - 450) % 1500) / 1500 * (C + R * 1.4) - R * .7 : -1e9;   // 文字の上を流れる光の帯
+  for (let y = 0; y < R; y++) for (let x = 0; x < C && x <= wipe; x++) {
+    const sx = Math.round(cx + (x - cx) / s) - 2, sy = Math.round(cy + (y - dy - cy) / s);
+    if (sx < 0 || sx >= tw || sy < 0 || sy >= R || !mask[sy * tw + sx]) continue;
+    let c = gradAt(gr, y, R);
+    const b = Math.abs(x + y * .6 - band); if (b < 3) c = mixC(c, [255, 255, 255], 1 - b / 3);
+    if (wipe <= C && x > wipe - 2) c = mixC(c, [255, 255, 255], .7);   // 書き出しの先頭を明るく
+    dots[y * C + x] = c;
+  }
+  return dots;
+}
+// 点の表を描く
+function lcdPaint(dots) {
+  const cv = $('lcdCv'), w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  const C = LCD_COLS, R = LCD_ROWS;
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const p = Math.min(w / C, h / R), ox = (w - p * C) / 2, oy = (h - p * R) / 2, r = p * .42;
+  // 消えている点（うっすら見える）
+  g.fillStyle = 'rgba(255,170,120,.07)'; g.beginPath();
+  for (let i = 0; i < dots.length; i++) if (!dots[i]) {
+    const cx = ox + (i % C + .5) * p, cy = oy + ((i / C | 0) + .5) * p;
+    g.moveTo(cx + r * .9, cy); g.arc(cx, cy, r * .9, 0, Math.PI * 2);
+  }
+  g.fill();
+  // 点いている点（にじみ → 芯）
+  for (const [rad, a] of [[r * 1.9, .16], [r, 1]]) {
+    for (let i = 0; i < dots.length; i++) {
+      const d = dots[i]; if (!d) continue;
+      const cx = ox + (i % C + .5) * p, cy = oy + ((i / C | 0) + .5) * p;
+      g.fillStyle = `rgba(${d[0] | 0},${d[1] | 0},${d[2] | 0},${a})`;
+      g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2); g.fill();
+    }
+  }
+}
+let lcdCur = {kind: 'idle', lines: [], t0: 0, tgt: '7', parts: []}, lcdKey = '', lcdTimer = 0;
+// 今の時間に合わせて描く（動いている間は毎コマ、止まっていれば変わったときだけ）
+function lcdTick() {
+  const cur = lcdCur, {kind, lines, t0} = cur, el = performance.now() - t0;
+  const cv = $('lcdCv');
+  if (cv.clientWidth) {   // 点の間隔は 2px 以上（横は最大 96 点）、行数は液晶の形に合わせる
+    LCD_COLS = Math.max(64, Math.min(96, Math.floor(cv.clientWidth / 2)));
+    LCD_ROWS = Math.max(16, Math.min(56, Math.round(LCD_COLS * cv.clientHeight / cv.clientWidth)));
+  }
+  let text = lines[0];
+  if (lines.length > 1 && el > 1100) text = lines[Math.floor((el - 1100) / 900) % lines.length];   // COMBO と交互に
+  const moving = kind === 'perfect' || kind === 'great' || (kind === 'ready' && el < 300) || (kind === 'miss' && el < 420);
+  const key = kind + '|' + text + '|' + (moving ? Math.floor(el / 40) : '-') + '|' + cv.clientWidth + 'x' + cv.clientHeight;
+  if (key === lcdKey) return;
+  lcdKey = key;
+  lcdPaint(lcdFrame(cur, text, el));
+}
+function lcdShow(kind, ...lines) {
+  const hit = kind === 'perfect' || kind === 'great';
+  lcdCur = {kind, lines, t0: performance.now(), tgt: game && game.target || '7', parts: hit ? lcdParts(kind === 'perfect' ? 70 : 45) : []};
+  lcdKey = '';
+  lcdTick();
+  if (!lcdTimer) lcdTimer = setInterval(() => { if (S.mode === 'game') lcdTick(); }, 40);
+}
+// ゲームモードの結果を液晶に出す。ビタの中でも中心に近い（猶予の内側半分）なら PERFECT
+function lcdResult(koma, ms, msK) {
+  const G = ST.g, combo = G.streak >= 2 ? [`${G.streak} COMBO`] : [];
+  if (koma === 0) {
+    if (Math.abs(ms) <= msK / 4) lcdShow('perfect', 'PERFECT!', ...combo);
+    else lcdShow('great', 'GREAT!', ...combo);
+  } else lcdShow('miss', 'MISS');
 }
 function renderOrder() {
   const gm = S.mode === 'game';
@@ -741,9 +1095,9 @@ function renderOrder() {
     h += '</div>';
   }
   $('mini').innerHTML = h;
-  $('orderChips').innerHTML = on
-    ? `<span class="chip p">${REELNAME[game.oreel]}リール</span><span class="chip y">${ROWNAME[game.row]}</span>`
-    : '<span class="chip idle">レバーで指示</span>';
+  // 液晶: 指示前は何も出さず、指示中は狙う図柄の色で「READY」。結果表示中は上書きしない
+  if (!on) lcdShow('idle');
+  else if (!reels[game.oreel].result) lcdShow('ready', 'READY');
   renderGStats();
 }
 function setText() {
@@ -818,14 +1172,15 @@ window.addEventListener('keydown', e => {
     const b = $('stop' + i); b.classList.add('pressed'); setTimeout(() => b.classList.remove('pressed'), 90);
     if (!e.repeat) press(i, ts);
   } else if (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') {
-    e.preventDefault(); if (!e.repeat) lever();
+    e.preventDefault();
+    if (!e.repeat) { const b = $('lever'); b.classList.add('pressed'); setTimeout(() => b.classList.remove('pressed'), 120); lever(); }
   }
 });
 document.addEventListener('dblclick', e => e.preventDefault());
 window.addEventListener('resize', resize);
 
 syncSettingsUI(); resize(); renderStats(); for (let i = 0; i < 3; i++) renderResult(i); updateButtons();
-msg('レバー（Space / Enter・リールをタップ）でスタート');
+msg('レバーでスタート');
 requestAnimationFrame(frame);
 
 // テスト用フック
