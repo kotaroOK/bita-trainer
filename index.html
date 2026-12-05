@@ -247,14 +247,15 @@ function press(i, ts) {
   record(i, koma, ms);
   renderResult(i);
   updateButtons();
-  beep(koma === 0 ? 1320 : 660, .05, 'square', .08);
+  if (koma === 0) bitaChime(game.res.filter(k => k === 0).length); else missClick();
   dirty = true;
 }
 function onReelStopped() {
   if (!game || anyMoving()) return;
   // ゲーム終了
   if (game.res.length && game.res.length === game.used.filter(Boolean).length) {
-    ST.games++; if (game.res.every(k => k === 0)) ST.gamesAll++;
+    ST.games++;
+    if (game.res.every(k => k === 0)) { ST.gamesAll++; if (game.res.length >= 2) bitaFanfare(); }
     save(); renderStats();
   }
   updateButtons();
@@ -580,6 +581,34 @@ function beep(f, d, type, vol) {
   o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
   o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .02);
 }
+// 音を1つ予約して鳴らす（速い立ち上がり＋指数減衰）。delay は秒
+function tone(f, delay, d, type, vol) {
+  if (!S.sound || !AC) return;
+  const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .006);
+  g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .03);
+}
+// ベル風の音（基音＋高めの倍音を重ねてキラッとさせる）
+function bell(f, delay, d, vol) {
+  tone(f, delay, d, 'sine', vol);
+  tone(f * 2, delay, d * .6, 'sine', vol * .35);
+  tone(f * 3.01, delay, d * .35, 'triangle', vol * .12);
+}
+// ビタ成功チャイム。同じゲームで n 回目のビタほど音程が上がる
+const BITA_NOTES = [[1046.5, 1568], [1318.5, 2093], [1568, 2637]]; // C6→G6, E6→C7, G6→E7
+function bitaChime(n) {
+  const [a, b] = BITA_NOTES[Math.min(n, 3) - 1];
+  bell(a, 0, .35, .16); bell(b, .07, .55, .16);
+}
+// 全リールビタのファンファーレ（上昇アルペジオ＋和音）
+function bitaFanfare() {
+  [1046.5, 1318.5, 1568, 2093].forEach((f, k) => bell(f, .12 + k * .075, .4, .13));
+  [1046.5, 1318.5, 1568, 2093].forEach(f => bell(f, .45, 1.1, .07));
+}
+// ハズレ時の短く控えめな停止音
+function missClick() { tone(420, 0, .06, 'square', .05); }
 
 // ===== UI =====
 function $(id) { return document.getElementById(id); }
