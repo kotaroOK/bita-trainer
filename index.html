@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#15131d">
+<title>ビタ押しトレーナー</title>
+<style>
+:root{--bg:#0f0b10;--panel:#1a131c;--line:#3b2541;--text:#f2eaf3;--mute:#a993ad;--accent:#ff2fb9;--neon:#ff2fb9;--ok:#3ddc97;--early:#5aa9ff;--late:#ffb547}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+body{overscroll-behavior:none}
+.wrap{max-width:520px;margin:0 auto;padding:10px 10px calc(16px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 4px 8px}
+h1{font-size:17px;margin:0;letter-spacing:.08em;padding:3px 12px;border:2px solid var(--neon);border-radius:8px;color:#ff8fdc;text-shadow:0 0 8px rgba(255,47,185,.8);box-shadow:0 0 10px rgba(255,47,185,.45),inset 0 0 8px rgba(255,47,185,.3)}
+.target{font-size:13px;color:var(--mute)}
+.target b{color:var(--text);font-size:15px}
+.cab{background:#140d15;border:2px solid var(--neon);border-radius:14px;padding:10px 0 8px;box-shadow:0 0 14px rgba(255,47,185,.5),inset 0 0 12px rgba(255,47,185,.25)}
+canvas{display:block;width:100%;touch-action:none}
+.results{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 14px 0;text-align:center}
+.res{min-height:42px;border-radius:8px;background:#17151f;padding:4px 2px;font-size:12px;line-height:1.35;color:var(--mute)}
+.res .j{font-size:16px;font-weight:700;display:block}
+.res.bita .j{color:var(--ok)} .res.early .j{color:var(--early)} .res.late .j{color:var(--late)}
+.ctrl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+button{font:inherit;color:inherit;border:none;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.stop{height:84px;border-radius:50%/40%;background:radial-gradient(circle at 50% 35%,#ff8094,#d0203f 60%,#8c0f26);box-shadow:0 6px 0 #5e0819,0 8px 14px rgba(0,0,0,.5);font-weight:700;font-size:15px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.stop small{display:block;font-size:11px;font-weight:400;opacity:.8}
+.stop.off{background:radial-gradient(circle at 50% 35%,#6b6680,#3b374b 70%);box-shadow:0 6px 0 #24212f,0 8px 14px rgba(0,0,0,.5);color:#bbb}
+.stop:active,.stop.pressed{transform:translateY(4px);box-shadow:0 2px 0 #5e0819,0 3px 6px rgba(0,0,0,.5)}
+.lever{grid-column:1/-1;height:58px;border-radius:12px;background:linear-gradient(#3a2240,#24142a);border:2px solid var(--neon);font-size:17px;font-weight:700;letter-spacing:.1em;color:#ffc2ec;box-shadow:0 4px 0 #12091a,0 0 10px rgba(255,47,185,.35)}
+.lever:active{transform:translateY(3px);box-shadow:0 1px 0 #12091a}
+.lever.dis{opacity:.45}
+.msg{text-align:center;color:var(--mute);font-size:12px;min-height:18px;margin-top:6px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-top:12px;padding:10px 12px}
+section h2{font-size:14px;margin:0 0 8px;color:var(--mute);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stat{background:#17151f;border-radius:8px;padding:6px 2px}
+.stat .v{font-size:20px;font-weight:700}
+.stat .k{font-size:11px;color:var(--mute)}
+.hist{display:flex;align-items:flex-end;gap:4px;height:74px;margin:12px 0 2px}
+.hist div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;color:var(--mute)}
+.hist i{display:block;width:100%;background:var(--early);border-radius:3px 3px 0 0;min-height:1px}
+.hist div.c i{background:var(--ok)} .hist div.l i{background:var(--late)}
+.hlab{display:flex;gap:4px;font-size:10px;color:var(--mute);text-align:center}
+.hlab span{flex:1}
+.recent{display:flex;flex-wrap:wrap;gap:3px;margin-top:10px}
+.recent i{width:10px;height:10px;border-radius:50%;background:#444}
+.recent i.b{background:var(--ok)} .recent i.e{background:var(--early)} .recent i.l{background:var(--late)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.row:first-of-type{border-top:none}
+.row .sub{font-size:11px;color:var(--mute)}
+select,input[type=range]{font:inherit;color:var(--text);background:#17151f;border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+input[type=range]{padding:0;width:150px;accent-color:var(--accent)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{padding:6px 12px;background:#17151f;font-size:13px;touch-action:manipulation}
+.seg button.on{background:var(--accent);color:#fff}
+.sw{appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:13px;background:#3a3550;position:relative;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.sw:checked{background:var(--accent)} .sw:checked::after{left:21px}
+.small{font-size:12px;color:var(--mute);line-height:1.6}
+.btn2{background:#3a3550;border-radius:8px;padding:6px 10px;font-size:12px;touch-action:manipulation}
+summary{font-size:14px;color:var(--mute);font-weight:600;cursor:pointer;padding:2px 0}
+.rt{display:grid;grid-template-columns:30px repeat(3,1fr);gap:3px 6px;align-items:center;margin-top:10px}
+.rt .h{text-align:center;font-weight:700;color:#ff8fdc;font-size:15px}
+.rt .no{width:26px;height:26px;border-radius:50%;background:var(--neon);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.rt .cell{background:linear-gradient(90deg,#aeb8c2,#e3e9ee,#aeb8c2);border-left:2px solid var(--neon);border-right:2px solid var(--neon);display:flex;justify-content:center}
+.rt img{height:44px;width:auto;display:block}
+.rt .cell.tg{background:linear-gradient(90deg,#e8d58a,#fff4c2,#e8d58a)}
+kbd{background:#17151f;border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:11px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>ビタ押しトレーナー</h1>
+    <div class="target">狙い: <b id="tgtLabel">-</b></div>
+  </header>
+
+  <div class="cab">
+    <canvas id="cv"></canvas>
+    <div class="results">
+      <div class="res" id="res0"></div><div class="res" id="res1"></div><div class="res" id="res2"></div>
+    </div>
+  </div>
+
+  <div class="ctrl">
+    <button class="stop off" id="stop0">左<small>Z / 1</small></button>
+    <button class="stop off" id="stop1">中<small>X / 2</small></button>
+    <button class="stop off" id="stop2">右<small>C / 3</small></button>
+    <button class="lever" id="lever">レバー（スタート）</button>
+  </div>
+  <div class="msg" id="msg">レバー（Space / Enter）でスタート</div>
+
+  <section>
+    <h2>成績</h2>
+    <div class="stats">
+      <div class="stat"><div class="v" id="sRate">-</div><div class="k">ビタ成功率</div></div>
+      <div class="stat"><div class="v" id="sStreak">0</div><div class="k">連続ビタ（最高 <span id="sBest">0</span>）</div></div>
+      <div class="stat"><div class="v" id="sAvg">-</div><div class="k">平均ズレ(直近30)</div></div>
+      <div class="stat"><div class="v" id="sR0">-</div><div class="k">左</div></div>
+      <div class="stat"><div class="v" id="sR1">-</div><div class="k">中</div></div>
+      <div class="stat"><div class="v" id="sR2">-</div><div class="k">右</div></div>
+    </div>
+    <div class="hist" id="hist"></div>
+    <div class="hlab"><span>≤-3</span><span>-2</span><span>-1</span><span>ビタ</span><span>+1</span><span>+2</span><span>≥+3</span></div>
+    <div class="small" style="text-align:center">コマ数のズレ（− 早い / ＋ 遅い）　全リールビタのゲーム: <b id="sGame">-</b></div>
+    <div class="recent" id="recent"></div>
+    <div style="margin-top:10px;text-align:right"><button class="btn2" id="reset">記録をリセット</button></div>
+  </section>
+
+  <section>
+    <details id="rtBox">
+      <summary>リール配列表</summary>
+      <div class="rt" id="reelTable"></div>
+      <p class="small">上が20番、下が1番。リールは上から下へ流れるので、表の上にある図柄ほど後から窓に入ってきます。</p>
+    </details>
+  </section>
+
+  <section>
+    <h2>設定</h2>
+    <div class="row"><span>狙う図柄</span><select id="optTarget"></select></div>
+    <div class="row"><span>停止位置</span>
+      <div class="seg" id="optRow"><button data-v="top">上段</button><button data-v="mid">中段</button><button data-v="bot">下段</button><button data-v="under">枠下</button></div></div>
+    <div class="row"><span>回転速度<div class="sub" id="spdInfo"></div></span><input type="range" id="optRpm" min="30" max="100" step="1"></div>
+    <div class="row"><span>目押し補助<div class="sub">狙い図柄を光らせ、停止位置を強調</div></span><input type="checkbox" class="sw" id="optAssist"></div>
+    <div class="row"><span>残像（モーションブラー）<div class="sub">回転中の図柄を実機のような流れ方で表示</div></span><input type="checkbox" class="sw" id="optBlur"></div>
+    <div class="row"><span>すべりあり<div class="sub">最大4コマ引き込む（判定は押した瞬間で行う）</div></span><input type="checkbox" class="sw" id="optSlip"></div>
+    <div class="row"><span>自動スタート<div class="sub">全リール停止後に次ゲーム</div></span><input type="checkbox" class="sw" id="optAuto"></div>
+    <div class="row"><span>効果音</span><input type="checkbox" class="sw" id="optSound"></div>
+    <div class="row"><span>使うリール</span>
+      <div class="seg" id="optReels"><button data-i="0">左</button><button data-i="1">中</button><button data-i="2">右</button></div></div>
+    <div class="row"><span>表示遅延補正<div class="sub" id="latInfo"></div></span><input type="range" id="optLat" min="-30" max="80" step="1"></div>
+    <div class="row"><span class="sub">直近30回の平均ズレを補正に足す</span><button class="btn2" id="calib">平均ズレで補正</button></div>
+    <p class="small">1リール20コマ。80回転/分なら1コマ37.5ms、ビタの猶予は±約18.8ms。判定は押した瞬間（入力イベントの時刻）から計算します。画面の表示遅延で常に遅れる・早まる場合は「表示遅延補正」で調整してください。<br>
+    キー: <kbd>Space</kbd>/<kbd>Enter</kbd> レバー、<kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd>・<kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>・<kbd>J</kbd><kbd>K</kbd><kbd>L</kbd>・<kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> 停止</p>
+  </section>
+</div>
+
+<script>
+'use strict';
+// ===== 定数・オリジナルのリール配列 =====
+const N = 20;
+const RAMP = 250;          // 加速時間 ms
+const STAGGER = 35;        // リール間の始動ずれ ms
+const SYM = {'7':'赤7', S:'白7', B:'BAR', E:'ベル', P:'リプレイ', W:'スイカ', C:'チェリー', K:'ブランク'};
+const TARGETS = Object.keys(SYM).filter(k => k !== 'K'); // ブランクは狙い図柄にしない
+// オリジナル配列（各リール: 赤7×1, 白7×1, BAR×1, ベル×5, リプレイ×5, スイカ×3, チェリー×3, ブランク×1（計20コマ））
+// インデックスが大きいほど上。中リールは白7の上が「上からリプ・ベル・ベル」
+// 中リール（上から）: リプ ベル ベル 白7 スイカ チェリー ブランク リプ ベル ベル BAR スイカ リプ 赤7 チェリー ブランク ベル リプ スイカ チェリー
+//   = 赤7×1, 白7×1, BAR×1, ベル×5, リプレイ×4, スイカ×3, チェリー×3, ブランク×2（リプ・ベル・ベルが白7の上とBARの上の2か所）
+const STRIPS = ['7PEWPCBPESPWEKCPEWCE', 'CWPEKC7PWBEEPKCWSEEP', '7WPEBPCESPWEPKCPEWEC'];
+STRIPS.forEach(s => { if (s.length !== N) throw new Error('strip length'); });
+// 中段の図柄インデックス c に対し、上段 = c+1、下段 = c-1（リールは上→下に流れる）
+const ROWOFF = {top: 1, mid: 0, bot: -1, under: -2};   // 枠下 = 下段のさらに1コマ下
+const ROWNAME = {top: '上段', mid: '中段', bot: '下段', under: '枠下'};
+const ROWIDX = {top: 0, mid: 1, bot: 2, under: 3};
+
+const mod = (a, n) => ((a % n) + n) % n;
+const wrapC = x => x - N * Math.round(x / N);
+
+// ===== 設定・記録 =====
+const DEF = {target: '7', row: 'mid', rpm: 80, assist: true, blur: true, slip: false, auto: false, sound: true, latency: 0, reels: [true, true, true]};
+let S = Object.assign({}, DEF, load('bita_settings'));
+if (S.target !== 'random' && !TARGETS.includes(S.target)) S.target = DEF.target; // 旧バージョンの設定を移行
+let ST = Object.assign(newStats(), load('bita_stats'));
+function newStats() { return {n: 0, b: 0, per: [[0, 0], [0, 0], [0, 0]], hist: [0, 0, 0, 0, 0, 0, 0], streak: 0, best: 0, recent: [], games: 0, gamesAll: 0}; }
+function load(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
+function save() { try { localStorage.setItem('bita_settings', JSON.stringify(S)); localStorage.setItem('bita_stats', JSON.stringify(ST)); } catch (e) {} }
+
+// ===== 状態 =====
+const reels = STRIPS.map(strip => ({strip, state: 'stopped', s0: 0, t0: 0, v: 0, stopS: Math.floor(Math.random() * N), bounceT: -1e9, result: null}));
+let game = null; // {target,row,off,msK}
+let dirty = true;
+
+function spinPos(r, t) {
+  const dt = t - r.t0;
+  if (dt <= 0) return r.s0;
+  if (dt < RAMP) return r.s0 + r.v * dt * dt / (2 * RAMP);
+  return r.s0 + r.v * (dt - RAMP / 2);
+}
+function pos(r, t) {
+  if (r.state === 'stopped') return r.stopS;
+  const s = spinPos(r, t);
+  if (r.state === 'stopping') {
+    if (s >= r.stopS) { r.state = 'stopped'; r.bounceT = t; onReelStopped(); return r.stopS; }
+    return s;
+  }
+  return s;
+}
+const anyMoving = () => reels.some(r => r.state !== 'stopped');
+
+// ===== レバー =====
+function lever() {
+  if (anyMoving()) return;
+  initAudio();
+  const t = performance.now();
+  const keys = TARGETS;
+  const target = S.target === 'random' ? keys[Math.floor(Math.random() * keys.length)] : S.target;
+  const row = S.row;
+  const msK = 60000 / (S.rpm * N);
+  game = {target, row, off: ROWOFF[row], msK, used: S.reels.slice(), res: []};
+  let k = 0;
+  reels.forEach((r, i) => {
+    r.result = null;
+    if (!S.reels[i]) return;
+    r.s0 = r.stopS; r.t0 = t + (k++) * STAGGER; r.v = S.rpm * N / 60000; r.state = 'spin';
+  });
+  setText();
+  if (S.target === 'random') renderReelTable();
+  for (let i = 0; i < 3; i++) renderResult(i);
+  updateButtons();
+  beep(220, .06, 'triangle', .15);
+  dirty = true;
+}
+
+// ===== 停止ボタン =====
+function evTime(e) {
+  const n = performance.now(), ts = e && e.timeStamp;
+  return (ts > 0 && ts <= n + 1 && n - ts < 500) ? ts : n;
+}
+function press(i, ts) {
+  const r = reels[i];
+  if (r.state !== 'spin' || !game) return;
+  const now = performance.now();
+  if (now < r.t0 + RAMP) { msg('加速中は止められません'); return; }
+  const tp = Math.max(ts - S.latency, r.t0 + RAMP);
+  const sp = spinPos(r, tp);
+  const c = Math.ceil(sp - 1e-9);               // 押した直後に中段へ来るコマ
+  const T = game.target, off = game.off, msK = game.msK;
+  // 判定: 狙い図柄が指定段に止まる押し位置 (cs-1, cs] の中心からのズレ
+  let best = null;
+  for (let j = 0; j < N; j++) if (r.strip[j] === T) {
+    const cs = j - off;
+    const d = wrapC(sp - (cs - 0.5));
+    if (!best || Math.abs(d) < Math.abs(best.d)) best = {d, cs};
+  }
+  const koma = Math.round(wrapC(c - best.cs));
+  const ms = best.d * msK;
+  let slip = 0;
+  if (S.slip) {
+    for (let k = 0; k <= 4; k++) if (r.strip[mod(c + k + off, N)] === T) { slip = k; break; }
+  }
+  r.stopS = c + slip;
+  r.state = 'stopping';
+  r.result = {koma, ms, slip};
+  game.res.push(koma);
+  record(i, koma, ms);
+  renderResult(i);
+  updateButtons();
+  beep(koma === 0 ? 1320 : 660, .05, 'square', .08);
+  dirty = true;
+}
+function onReelStopped() {
+  if (!game || anyMoving()) return;
+  // ゲーム終了
+  if (game.res.length && game.res.length === game.used.filter(Boolean).length) {
+    ST.games++; if (game.res.every(k => k === 0)) ST.gamesAll++;
+    save(); renderStats();
+  }
+  updateButtons();
+  msg('レバーで次のゲーム');
+  if (S.auto) setTimeout(() => { if (!anyMoving()) lever(); }, 700);
+}
+
+// ===== 記録 =====
+function record(i, koma, ms) {
+  ST.n++; ST.per[i][0]++;
+  if (koma === 0) { ST.b++; ST.per[i][1]++; ST.streak++; ST.best = Math.max(ST.best, ST.streak); } else ST.streak = 0;
+  ST.hist[Math.max(-3, Math.min(3, koma)) + 3]++;
+  ST.recent.push([koma, Math.round(ms * 10) / 10]);
+  if (ST.recent.length > 30) ST.recent.shift();
+  save(); renderStats();
+}
+const pct = (b, n) => n ? (100 * b / n).toFixed(1) + '%' : '-';
+function avgMs() { return ST.recent.length ? ST.recent.reduce((a, r) => a + r[1], 0) / ST.recent.length : null; }
+function renderStats() {
+  $('sRate').textContent = pct(ST.b, ST.n);
+  $('sStreak').textContent = ST.streak; $('sBest').textContent = ST.best;
+  const a = avgMs(); $('sAvg').textContent = a === null ? '-' : (a >= 0 ? '+' : '') + a.toFixed(1) + 'ms';
+  for (let i = 0; i < 3; i++) $('sR' + i).textContent = pct(ST.per[i][1], ST.per[i][0]);
+  $('sGame').textContent = ST.games ? `${ST.gamesAll}/${ST.games}（${pct(ST.gamesAll, ST.games)}）` : '-';
+  const mx = Math.max(1, ...ST.hist);
+  $('hist').innerHTML = ST.hist.map((v, k) => `<div class="${k === 3 ? 'c' : k > 3 ? 'l' : ''}">${v}<i style="height:${Math.round((v / mx) * 56)}px"></i></div>`).join('');
+  $('recent').innerHTML = ST.recent.map(r => `<i class="${r[0] === 0 ? 'b' : r[0] < 0 ? 'e' : 'l'}" title="${r[0]}コマ ${r[1]}ms"></i>`).join('');
+}
+function renderResult(i) {
+  const el = $('res' + i), r = reels[i];
+  el.className = 'res';
+  if (!S.reels[i] && !(game && game.used[i])) { el.innerHTML = '<span class="j">-</span>未使用'; return; }
+  if (!r.result) { el.innerHTML = '<span class="j">&nbsp;</span>'; return; }
+  const {koma, ms, slip} = r.result;
+  const m1 = Math.round(ms * 10) / 10 || 0;
+  const msTxt = (m1 >= 0 ? '+' : '') + m1.toFixed(1) + 'ms';
+  if (koma === 0) { el.classList.add('bita'); el.innerHTML = `<span class="j">ビタ!</span>中心から${msTxt}`; }
+  else if (koma < 0) { el.classList.add('early'); el.innerHTML = `<span class="j">${-koma}コマ早い</span>${msTxt}`; }
+  else { el.classList.add('late'); el.innerHTML = `<span class="j">${koma}コマ遅い</span>${msTxt}`; }
+  if (S.slip && slip) el.innerHTML += `<br>すべり${slip}コマ`;
+}
+
+// ===== 描画 =====
+const cv = $('cv'), ctx = cv.getContext('2d', {alpha: true});
+let W = 0, H = 0, WIN = 0, PEEK = 0, DPR = 1, rw = 0, ch = 0, pad = 16, gap = 8;
+let sprites = {}, glows = {}, shade = null;
+
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 3);
+  W = cv.clientWidth;
+  rw = (W - pad * 2 - gap * 2) / 3;
+  ch = Math.round(rw * 0.72);
+  WIN = ch * 3; PEEK = Math.round(ch * .45); H = WIN + PEEK;
+  cv.style.height = H + 'px';
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  buildSprites();
+  renderReelTable();
+  dirty = true;
+}
+// リール配列表（上が20番＝インデックス19、下が1番＝インデックス0）。狙い図柄の行は黄色で強調
+function renderReelTable() {
+  const el = $('reelTable'); if (!el || !sprites['7']) return;
+  const T = game ? game.target : S.target;
+  const url = {}; for (const k in sprites) url[k] = sprites[k].toDataURL();
+  let h = '<div></div><div class="h">左</div><div class="h">中</div><div class="h">右</div>';
+  for (let i = N - 1; i >= 0; i--) {
+    h += `<div class="no">${i + 1}</div>`;
+    for (let r = 0; r < 3; r++) { const c = STRIPS[r][i]; h += `<div class="cell${c === T ? ' tg' : ''}"><img src="${url[c]}" alt="${SYM[c]}"></div>`; }
+  }
+  el.innerHTML = h;
+}
+function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); const g = c.getContext('2d'); g.scale(DPR, DPR); return [c, g]; }
+function buildSprites() {
+  for (const k of Object.keys(SYM)) {
+    // 図柄本体 → 白いシルエットを周囲にずらして重ね、ステッカー風の白ふちを付ける
+    const [raw, rg] = mkCanvas(rw, ch); drawSymbol(rg, k, rw, ch);
+    const [sil, sg] = mkCanvas(rw, ch);
+    sg.drawImage(raw, 0, 0, rw, ch); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#fff'; sg.fillRect(0, 0, rw, ch);
+    let [c, g] = mkCanvas(rw, ch);
+    const o = Math.max(2, ch * .04);
+    g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = o * 1.5; g.shadowOffsetY = o * .5;
+    g.drawImage(sil, 0, 0, rw, ch);
+    g.shadowColor = 'transparent';
+    for (let a = 0; a < 16; a++) g.drawImage(sil, Math.cos(a * Math.PI / 8) * o, Math.sin(a * Math.PI / 8) * o, rw, ch);
+    g.drawImage(raw, 0, 0, rw, ch);
+    sprites[k] = c;
+    [c, g] = mkCanvas(rw, ch);
+    g.fillStyle = 'rgba(255,230,90,.28)'; g.fillRect(2, 2, rw - 4, ch - 4);
+    g.strokeStyle = '#ffcc00'; g.lineWidth = 3; g.strokeRect(2.5, 2.5, rw - 5, ch - 5);
+    g.shadowColor = '#ffd400'; g.shadowBlur = 14; g.drawImage(sprites[k], 0, 0, rw, ch);
+    glows[k] = c;
+  }
+  const [c, g] = mkCanvas(rw, WIN);
+  const gr = g.createLinearGradient(0, 0, 0, WIN);
+  gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(.18, 'rgba(0,0,0,0)');
+  gr.addColorStop(.82, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.55)');
+  g.fillStyle = gr; g.fillRect(0, 0, rw, WIN);
+  const gx = g.createLinearGradient(0, 0, rw, 0);
+  gx.addColorStop(0, 'rgba(0,0,0,.18)'); gx.addColorStop(.2, 'rgba(0,0,0,0)'); gx.addColorStop(.8, 'rgba(0,0,0,0)'); gx.addColorStop(1, 'rgba(0,0,0,.18)');
+  g.fillStyle = gx; g.fillRect(0, 0, rw, WIN);
+  shade = c;
+}
+
+function drawSymbol(g, code, w, h) {
+  const R = Math.min(w, h) * (code === '7' || code === 'S' || code === 'B' ? 0.47 : 0.34); // 7・BARは大きく、小役は小さめ
+  g.save(); g.translate(w / 2, h / 2); g.lineJoin = 'round'; g.lineCap = 'round';
+  let gr;
+  const poly = P => { g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x * R, y * R) : g.moveTo(x * R, y * R)); g.closePath(); };
+  const rrect = (x, y, w2, h2, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w2, y, x + w2, y + h2, r); g.arcTo(x + w2, y + h2, x, y + h2, r); g.arcTo(x, y + h2, x, y, r); g.arcTo(x, y, x + w2, y, r); g.closePath(); };
+  const FONT = '"Arial Black","Helvetica Neue",Arial,sans-serif';
+  switch (code) {
+    case '7': { // 赤7（BARと同じ大きさの長方形プレート：赤地に白い斜体の7）
+      const w2 = R * 2.8, h2 = R * 1.4;
+      rrect(-w2 / 2, -h2 / 2, w2, h2, R * .18); g.fillStyle = '#ffd34d'; g.fill();
+      rrect(-w2 / 2 + R * .09, -h2 / 2 + R * .09, w2 - R * .18, h2 - R * .18, R * .12);
+      gr = g.createLinearGradient(0, -h2 / 2, 0, h2 / 2); gr.addColorStop(0, '#ff4a5a'); gr.addColorStop(.55, '#d4001a'); gr.addColorStop(1, '#80000f');
+      g.fillStyle = gr; g.fill();
+      const T7 = ([x, y]) => [x * .7 - y * .13, y * .44];
+      const P = [[-.95, -1], [1, -1], [1, -.46], [.24, 1], [-.5, 1], [.34, -.3], [-.95, -.3]].map(T7);
+      poly(P); g.lineWidth = R * .15; g.strokeStyle = '#3a0008'; g.stroke();
+      gr = g.createLinearGradient(0, -R * .44, 0, R * .44); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#ffe08a');
+      poly(P); g.fillStyle = gr; g.fill();
+      break; }
+    case 'S': { // 白7（同じ大きさのプレート：白地に、紺ふちの白い斜体の7）
+      const w2 = R * 2.8, h2 = R * 1.4;
+      rrect(-w2 / 2, -h2 / 2, w2, h2, R * .18); g.fillStyle = '#7f93b3'; g.fill();
+      rrect(-w2 / 2 + R * .09, -h2 / 2 + R * .09, w2 - R * .18, h2 - R * .18, R * .12);
+      gr = g.createLinearGradient(0, -h2 / 2, 0, h2 / 2); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#cdd6e2');
+      g.fillStyle = gr; g.fill();
+      const T7 = ([x, y]) => [x * .7 - y * .13, y * .44];
+      const P = [[-.95, -1], [1, -1], [1, -.46], [.24, 1], [-.5, 1], [.34, -.3], [-.95, -.3]].map(T7);
+      g.save(); g.translate(R * .06, R * .07); poly(P); g.fillStyle = 'rgba(20,40,100,.45)'; g.fill(); g.restore(); // 影
+      poly(P); g.lineWidth = R * .2; g.strokeStyle = '#14275a'; g.stroke();
+      gr = g.createLinearGradient(0, -R * .44, 0, R * .44); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#dce6f7');
+      poly(P); g.fillStyle = gr; g.fill();
+      break; }
+    case 'K': { // ブランク（銀紫の4方向キラ星）
+      const st = (r1, r2) => { g.beginPath(); for (let i = 0; i < 8; i++) { const a = -Math.PI / 2 + i * Math.PI / 4, rr = i % 2 ? r2 : r1; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); };
+      st(R * .95, R * .28);
+      gr = g.createLinearGradient(-R, -R, R, R); gr.addColorStop(0, '#f3eaff'); gr.addColorStop(.5, '#b9a6d9'); gr.addColorStop(1, '#6d5a96');
+      g.fillStyle = gr; g.fill(); g.lineWidth = R * .08; g.strokeStyle = '#2e2348'; g.stroke();
+      g.beginPath(); g.arc(0, 0, R * .16, 0, Math.PI * 2); g.fillStyle = '#ffffff'; g.fill();
+      g.save(); g.translate(R * .62, -R * .55); st(R * .28, R * .08); g.fillStyle = '#d9ccf2'; g.fill(); g.lineWidth = R * .05; g.stroke(); g.restore();
+      break; }
+    case 'B': { // BAR
+      const w2 = R * 2.8, h2 = R * 1.4;
+      rrect(-w2 / 2, -h2 / 2, w2, h2, R * .18); g.fillStyle = '#c9a227'; g.fill();
+      rrect(-w2 / 2 + R * .09, -h2 / 2 + R * .09, w2 - R * .18, h2 - R * .18, R * .12);
+      gr = g.createLinearGradient(0, -h2 / 2, 0, h2 / 2); gr.addColorStop(0, '#3b3b48'); gr.addColorStop(1, '#0c0c12'); g.fillStyle = gr; g.fill();
+      g.font = `900 ${Math.round(R * 1.02)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.lineWidth = R * .13; g.strokeStyle = '#000'; g.strokeText('BAR', 0, R * .05);
+      gr = g.createLinearGradient(0, -R * .46, 0, R * .46); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#c8ccd8');
+      g.fillStyle = gr; g.fillText('BAR', 0, R * .05);
+      break; }
+    case 'E': { // ベル
+      g.beginPath(); g.arc(0, -R * .86, R * .14, 0, Math.PI * 2); g.fillStyle = '#b07800'; g.fill();
+      g.beginPath(); g.moveTo(-R * .22, -R * .72);
+      g.bezierCurveTo(-R * .62, -R * .65, -R * .55, R * .15, -R * .92, R * .55);
+      g.lineTo(R * .92, R * .55);
+      g.bezierCurveTo(R * .55, R * .15, R * .62, -R * .65, R * .22, -R * .72); g.closePath();
+      gr = g.createLinearGradient(-R, 0, R, 0); gr.addColorStop(0, '#ffe680'); gr.addColorStop(.45, '#ffc800'); gr.addColorStop(1, '#c78a00');
+      g.fillStyle = gr; g.fill(); g.lineWidth = R * .08; g.strokeStyle = '#6a4400'; g.stroke();
+      g.beginPath(); g.ellipse(0, R * .58, R * .95, R * .16, 0, 0, Math.PI * 2); g.fillStyle = '#e8a800'; g.fill(); g.stroke();
+      g.beginPath(); g.arc(0, R * .8, R * .14, 0, Math.PI * 2); g.fillStyle = '#8a5a00'; g.fill();
+      g.beginPath(); g.moveTo(-R * .3, -R * .5); g.quadraticCurveTo(-R * .42, 0, -R * .6, R * .38);
+      g.lineWidth = R * .1; g.strokeStyle = 'rgba(255,255,255,.6)'; g.stroke();
+      break; }
+    case 'P': { // リプレイ（青丸）
+      g.beginPath(); g.arc(0, 0, R * .96, 0, Math.PI * 2); g.fillStyle = '#062a5e'; g.fill();
+      g.beginPath(); g.arc(0, 0, R * .86, 0, Math.PI * 2);
+      gr = g.createRadialGradient(-R * .3, -R * .35, R * .08, 0, 0, R * .9);
+      gr.addColorStop(0, '#9fe2ff'); gr.addColorStop(.45, '#2a9cf5'); gr.addColorStop(1, '#0a4fb0');
+      g.fillStyle = gr; g.fill();
+      g.beginPath(); g.arc(0, 0, R * .75, 0, Math.PI * 2); g.lineWidth = R * .05; g.strokeStyle = 'rgba(255,255,255,.75)'; g.stroke();
+      // 回転矢印
+      const ac = -R * .16, ar = R * .27;
+      g.beginPath(); g.arc(0, ac, ar, Math.PI * .15, Math.PI * 1.75);
+      g.lineWidth = R * .11; g.strokeStyle = '#fff'; g.stroke();
+      const ax = Math.cos(Math.PI * .15) * ar, ay = ac + Math.sin(Math.PI * .15) * ar;
+      g.beginPath(); g.moveTo(ax + R * .18, ay - R * .02); g.lineTo(ax - R * .09, ay - R * .15); g.lineTo(ax - R * .04, ay + R * .18); g.closePath();
+      g.fillStyle = '#fff'; g.fill();
+      g.font = `900 ${Math.round(R * .27)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.lineWidth = R * .06; g.strokeStyle = '#06306a'; g.strokeText('REPLAY', 0, R * .4);
+      g.fillText('REPLAY', 0, R * .4);
+      g.beginPath(); g.ellipse(-R * .38, -R * .5, R * .2, R * .09, -.6, 0, Math.PI * 2); g.fillStyle = 'rgba(255,255,255,.45)'; g.fill();
+      break; }
+    case 'W': { // スイカ
+      g.beginPath(); g.ellipse(0, R * .05, R * .92, R * .82, 0, 0, Math.PI * 2);
+      gr = g.createRadialGradient(-R * .3, -R * .3, R * .1, 0, 0, R); gr.addColorStop(0, '#7fe07a'); gr.addColorStop(1, '#1d7a2a');
+      g.fillStyle = gr; g.fill();
+      g.save(); g.clip();
+      g.strokeStyle = '#0d3d15'; g.lineWidth = R * .13;
+      for (let k = -2; k <= 2; k++) {
+        g.beginPath(); const x0 = k * R * .38;
+        g.moveTo(x0, -R); for (let y = -R; y <= R; y += R * .2) g.lineTo(x0 * (1 - .25 * (y / R) * (y / R)) + Math.sin(y / R * 9) * R * .06, y);
+        g.stroke();
+      }
+      g.restore();
+      g.beginPath(); g.ellipse(0, R * .05, R * .92, R * .82, 0, 0, Math.PI * 2); g.lineWidth = R * .08; g.strokeStyle = '#0a2e10'; g.stroke();
+      g.beginPath(); g.moveTo(0, -R * .76); g.quadraticCurveTo(R * .05, -R * .98, R * .22, -R * 1.0); g.lineWidth = R * .09; g.strokeStyle = '#5a3a10'; g.stroke();
+      g.beginPath(); g.ellipse(-R * .38, -R * .35, R * .2, R * .1, -.6, 0, Math.PI * 2); g.fillStyle = 'rgba(255,255,255,.45)'; g.fill();
+      break; }
+    case 'C': { // チェリー
+      g.beginPath(); g.moveTo(-R * .48, R * .3); g.quadraticCurveTo(-R * .3, -R * .5, R * .15, -R * .88);
+      g.moveTo(R * .5, R * .42); g.quadraticCurveTo(R * .35, -R * .3, R * .15, -R * .88);
+      g.lineWidth = R * .1; g.strokeStyle = '#2f6b12'; g.stroke();
+      g.beginPath(); g.moveTo(R * .15, -R * .88); g.quadraticCurveTo(R * .75, -R * 1.0, R * .85, -R * .55); g.quadraticCurveTo(R * .4, -R * .5, R * .15, -R * .88);
+      g.fillStyle = '#4caf2a'; g.fill(); g.lineWidth = R * .05; g.strokeStyle = '#1d4a0a'; g.stroke();
+      for (const [cx, cy] of [[-R * .5, R * .52], [R * .48, R * .62]]) {
+        g.beginPath(); g.arc(cx, cy, R * .36, 0, Math.PI * 2);
+        gr = g.createRadialGradient(cx - R * .12, cy - R * .12, R * .04, cx, cy, R * .36); gr.addColorStop(0, '#ff8a9a'); gr.addColorStop(1, '#b0001e');
+        g.fillStyle = gr; g.fill(); g.lineWidth = R * .07; g.strokeStyle = '#4a0010'; g.stroke();
+        g.beginPath(); g.arc(cx - R * .12, cy - R * .13, R * .07, 0, Math.PI * 2); g.fillStyle = 'rgba(255,255,255,.75)'; g.fill();
+      }
+      break; }
+  }
+  g.restore();
+}
+
+// リール帯（背景込み・不透明）を1枚に描いておき、窓の分だけ切り出して描く
+const BLUR_N = 10;
+let strips = [], stripKey = '';
+function buildStrips() {
+  const T = game ? game.target : null;
+  const key = (S.assist ? T : '-') + '|' + rw + '|' + ch + '|' + DPR;
+  if (key === stripKey || !rw) return;
+  stripKey = key; dirty = true;
+  const d = Math.min(DPR, 2);
+  strips = STRIPS.map(str => {
+    const c = document.createElement('canvas');
+    c.width = Math.round(rw * d); c.height = Math.round((N + 4) * ch * d);
+    const g = c.getContext('2d'); g.scale(c.width / rw, c.height / ((N + 4) * ch));
+    const bg = g.createLinearGradient(0, 0, rw, 0);
+    bg.addColorStop(0, '#aeb8c2'); bg.addColorStop(.5, '#e3e9ee'); bg.addColorStop(1, '#aeb8c2');
+    g.fillStyle = bg; g.fillRect(0, 0, rw, (N + 4) * ch);
+    // インデックス k の図柄を y = (N+1-k)*ch に置く（k = N+1 … -2）
+    for (let k = -2; k <= N + 1; k++) {
+      const code = str[mod(k, N)];
+      g.drawImage(S.assist && code === T ? glows[code] : sprites[code], 0, (N + 1 - k) * ch, rw, ch);
+    }
+    return c;
+  });
+}
+function blit(i, s, x, bo) {
+  const c = strips[i], sc = c.height / ((N + 4) * ch);
+  const sy = (N - mod(s, N)) * ch - bo; // 窓の上端 = インデックス s+1 の図柄の上端
+  ctx.drawImage(c, 0, sy * sc, c.width, H * sc, x, 0, rw, H);
+}
+function posPure(r, t) {
+  if (r.state === 'stopped') return r.stopS;
+  const s = spinPos(r, t);
+  return r.state === 'stopping' ? Math.min(s, r.stopS) : s;
+}
+
+function draw(t) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const T = game ? game.target : null, row = game ? game.row : S.row;
+  const rowY = ROWIDX[row] * ch, rowH = row === 'under' ? PEEK : ch;
+  let moving = false;
+  for (let i = 0; i < 3; i++) {
+    const r = reels[i], x = pad + i * (rw + gap);
+    const s = pos(r, t);
+    if (r.state !== 'stopped') moving = true;
+    let bo = 0;
+    const bt = t - r.bounceT;
+    if (bt < 140) { bo = -Math.sin(bt / 140 * Math.PI) * ch * .05; moving = true; }
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, 0, rw, H); ctx.clip();
+    if (r.state !== 'stopped' && S.blur) {
+      // モーションブラー: 直前1フレーム分の区間を BLUR_N 回サンプリングして平均（実機の残像に近づける）
+      const span = Math.min(frameDt, 20);
+      for (let k = 0; k < BLUR_N; k++) {
+        ctx.globalAlpha = 1 / (k + 1);
+        blit(i, posPure(r, t - span * k / BLUR_N), x, 0);
+      }
+      ctx.globalAlpha = 1;
+    } else {
+      blit(i, s, x, bo);
+    }
+    if (S.assist && T) { ctx.fillStyle = 'rgba(255,47,185,.12)'; ctx.fillRect(x, rowY, rw, rowH); }
+    ctx.drawImage(shade, x, 0, rw, WIN);
+    // 枠下ののぞき窓（補助オンなら薄暗く見える／オフならほぼ真っ暗）
+    ctx.fillStyle = S.assist ? 'rgba(15,8,18,.5)' : 'rgba(15,8,18,.92)'; ctx.fillRect(x, WIN, rw, PEEK);
+    if (!(game ? game.used[i] : S.reels[i])) { ctx.fillStyle = 'rgba(20,12,22,.65)'; ctx.fillRect(x, 0, rw, H); }
+    ctx.restore();
+    // ネオン枠（表示窓）
+    ctx.save();
+    ctx.strokeStyle = '#ff2fb9'; ctx.lineWidth = 2; ctx.shadowColor = '#ff2fb9'; ctx.shadowBlur = 8;
+    ctx.strokeRect(x - 1, 1, rw + 2, WIN - 2);
+    ctx.restore();
+  }
+  // 段の区切り線
+  ctx.strokeStyle = 'rgba(0,0,0,.12)'; ctx.lineWidth = 1;
+  for (let k = 1; k < 3; k++) { ctx.beginPath(); ctx.moveTo(pad, k * ch + .5); ctx.lineTo(W - pad, k * ch + .5); ctx.stroke(); }
+  // 停止位置マーカー（左右の三角）
+  const my = rowY + rowH / 2;
+  ctx.fillStyle = '#ffe14d';
+  ctx.beginPath(); ctx.moveTo(2, my - 8); ctx.lineTo(pad - 3, my); ctx.lineTo(2, my + 8); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(W - 2, my - 8); ctx.lineTo(W - pad + 3, my); ctx.lineTo(W - 2, my + 8); ctx.fill();
+  if (S.assist) {
+    ctx.strokeStyle = 'rgba(255,225,77,.95)'; ctx.lineWidth = 2;
+    ctx.strokeRect(pad - 1, rowY + 1, W - 2 * pad + 2, rowH - 2);
+  }
+  return moving;
+}
+
+let lastFrameT = 0, frameDt = 16.7;
+function frame() {
+  const t = performance.now();
+  frameDt = lastFrameT ? Math.max(4, Math.min(34, t - lastFrameT)) : 16.7; lastFrameT = t;
+  buildStrips();
+  if (dirty || anyMoving() || reels.some(r => t - r.bounceT < 160)) { draw(t); dirty = false; }
+  requestAnimationFrame(frame);
+}
+
+// ===== 音 =====
+let AC = null;
+function initAudio() { if (!AC && S.sound) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); }
+function beep(f, d, type, vol) {
+  if (!S.sound || !AC) return;
+  const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .02);
+}
+
+// ===== UI =====
+function $(id) { return document.getElementById(id); }
+let msgTimer = 0;
+function msg(t) { $('msg').textContent = t; clearTimeout(msgTimer); }
+function setText() {
+  const tg = game ? game.target : S.target, row = game ? game.row : S.row;
+  $('tgtLabel').textContent = (tg === 'random' ? 'ランダム' : SYM[tg]) + ' / ' + ROWNAME[row];
+  const msK = 60000 / (S.rpm * N);
+  $('spdInfo').textContent = `${S.rpm}回転/分・1コマ ${msK.toFixed(1)}ms・猶予 ±${(msK / 2).toFixed(1)}ms`;
+  $('latInfo').textContent = `${S.latency >= 0 ? '+' : ''}${S.latency}ms（＋で押した時刻を早めに扱う）`;
+}
+function updateButtons() {
+  for (let i = 0; i < 3; i++) $('stop' + i).classList.toggle('off', reels[i].state !== 'spin');
+  $('lever').classList.toggle('dis', anyMoving());
+  if (anyMoving()) msg('狙って止めよう');
+}
+function syncSettingsUI() {
+  $('optTarget').value = S.target;
+  document.querySelectorAll('#optRow button').forEach(b => b.classList.toggle('on', b.dataset.v === S.row));
+  document.querySelectorAll('#optReels button').forEach(b => b.classList.toggle('on', S.reels[+b.dataset.i]));
+  $('optRpm').value = S.rpm; $('optLat').value = S.latency;
+  $('optAssist').checked = S.assist; $('optBlur').checked = S.blur;$('optSlip').checked = S.slip; $('optAuto').checked = S.auto; $('optSound').checked = S.sound;
+  setText();
+}
+function changed() { save(); syncSettingsUI(); renderReelTable(); if (!anyMoving()) { for (let i = 0; i < 3; i++) renderResult(i); } dirty = true; }
+
+// 設定ハンドラ
+$('optTarget').innerHTML = TARGETS.map(k => `<option value="${k}">${SYM[k]}</option>`).join('') + '<option value="random">ランダム</option>';
+$('optTarget').onchange = e => { S.target = e.target.value; if (!anyMoving()) game = null; changed(); };
+$('optRow').onclick = e => { const v = e.target.dataset.v; if (v) { S.row = v; if (!anyMoving()) game = null; changed(); } };
+$('optReels').onclick = e => {
+  const i = e.target.dataset.i; if (i === undefined) return;
+  const nx = S.reels.slice(); nx[+i] = !nx[+i]; if (!nx.some(Boolean)) return;
+  S.reels = nx; if (!anyMoving()) game = null; changed();
+};
+$('optRpm').oninput = e => { S.rpm = +e.target.value; changed(); if (anyMoving()) msg('速度は次のゲームから反映'); };
+$('optLat').oninput = e => { S.latency = +e.target.value; changed(); };
+$('optAssist').onchange = e => { S.assist = e.target.checked; changed(); };
+$('optBlur').onchange = e => { S.blur = e.target.checked; changed(); };
+$('optSlip').onchange = e => { S.slip = e.target.checked; changed(); };
+$('optAuto').onchange = e => { S.auto = e.target.checked; changed(); };
+$('optSound').onchange = e => { S.sound = e.target.checked; if (S.sound) initAudio(); changed(); };
+$('calib').onclick = () => {
+  const a = avgMs(); if (a === null) { msg('記録がありません'); return; }
+  S.latency = Math.max(-30, Math.min(80, Math.round(S.latency + a))); changed();
+  msg(`補正を ${S.latency}ms に設定`);
+};
+$('reset').onclick = () => { if (confirm('成績をリセットしますか？')) { ST = newStats(); save(); renderStats(); } };
+
+// 入力（pointerdown で即時判定）
+for (let i = 0; i < 3; i++) {
+  $('stop' + i).addEventListener('pointerdown', e => { e.preventDefault(); const ts = evTime(e); initAudio(); press(i, ts); }, {passive: false});
+}
+$('lever').addEventListener('pointerdown', e => { e.preventDefault(); lever(); }, {passive: false});
+cv.addEventListener('pointerdown', e => { if (!anyMoving()) { e.preventDefault(); lever(); } }, {passive: false});
+const KEYS = {KeyZ: 0, KeyX: 1, KeyC: 2, Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2, KeyJ: 0, KeyK: 1, KeyL: 2, ArrowLeft: 0, ArrowDown: 1, ArrowRight: 2};
+window.addEventListener('keydown', e => {
+  const tag = e.target.tagName;
+  if (tag === 'SELECT' || tag === 'INPUT') return;
+  if (e.code in KEYS) {
+    e.preventDefault(); const ts = evTime(e); const i = KEYS[e.code];
+    const b = $('stop' + i); b.classList.add('pressed'); setTimeout(() => b.classList.remove('pressed'), 90);
+    if (!e.repeat) press(i, ts);
+  } else if (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') {
+    e.preventDefault(); if (!e.repeat) lever();
+  }
+});
+document.addEventListener('dblclick', e => e.preventDefault());
+window.addEventListener('resize', resize);
+
+syncSettingsUI(); resize(); renderStats(); for (let i = 0; i < 3; i++) renderResult(i); updateButtons();
+msg('レバー（Space / Enter・リールをタップ）でスタート');
+requestAnimationFrame(frame);
+
+// テスト用フック
+window.__bita = {reels, press, lever, spinPos, get game() { return game; }, S};
+</script>
+</body>
+</html>
