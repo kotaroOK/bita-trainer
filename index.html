@@ -32,19 +32,27 @@
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
 body{overscroll-behavior:none}
 .wrap{max-width:520px;margin:0 auto;padding:10px 10px calc(16px + env(safe-area-inset-bottom))}
-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 4px 8px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 4px 8px}
 h1{font-size:17px;margin:0;letter-spacing:.06em;font-weight:800;color:#fff}
 h1::before{content:"";display:inline-block;width:4px;height:15px;margin-right:8px;vertical-align:-2px;border-radius:2px;background:#d6d2d8}
-.target{font-size:13px;color:var(--mute)}
-.target b{color:var(--text);font-size:15px}
+/* 右上の表示: 筐体のカウンターのような小さな7セグ窓。練習は狙う図柄と段 */
+.status{display:flex;gap:6px;align-items:center;flex:none}
+.meter,.aim{display:flex;align-items:center;gap:5px;height:28px;padding:0 7px;border-radius:6px;background:#0a0707;border:1px solid #2d2626;box-shadow:inset 0 0 6px rgba(0,0,0,.9)}
+.status .ml{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--mute)}
+.meter .sg{height:18px;width:auto;display:block}
+.meter .sg .off{fill:#2a1616}
+.meter .sg .on{fill:#ff3a2a;filter:drop-shadow(0 0 2px rgba(255,50,30,.8))}
+.meter .mu{font-size:11px;color:var(--mute);margin-left:-2px}
+.aim img{height:26px;width:auto;display:block;margin:0 -4px}
+.aim b{font-size:13px;color:var(--text)}
 .cab{background:#120f0f;border:2px solid #4a4545;border-radius:14px;padding:10px 0 8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 12px rgba(0,0,0,.6)}
 /* 成功時の枠の光: 一瞬で明るくなり、ゆっくり元に戻る（実機のサイドランプのイメージ） */
 @keyframes cabFlare{0%{border-color:#fff4d6;box-shadow:0 0 36px 8px rgba(255,205,110,.9),inset 0 0 28px rgba(255,215,140,.55)}
   100%{border-color:#4a4545;box-shadow:0 0 0 rgba(255,205,110,0),inset 0 0 12px rgba(0,0,0,.6)}}
 .cab.flare{animation:cabFlare .75s ease-out}
 .cab.flareP{animation:cabFlare 1.3s cubic-bezier(.3,0,.4,1)}
-canvas{display:block;width:100%;touch-action:none}
-.results{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 14px 0;text-align:center}
+canvas{display:block;width:100%;margin:0 auto;touch-action:none}
+.results{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 14px 0;margin:0 auto;text-align:center}
 /* リール下のランプ: 黒い小窓に7セグの数字。ビタのときは窓ごと金色に点灯 */
 .res{display:flex;align-items:center;justify-content:center;height:44px;border-radius:6px;background:#0a0707;border:1px solid #2d2626;
   box-shadow:inset 0 0 8px rgba(0,0,0,.9);transition:background .08s,box-shadow .08s}
@@ -134,6 +142,7 @@ details[open] summary::after{content:" ▲"}
 .rt img{height:44px;width:auto;display:block}
 .rt .cell.tg{background:linear-gradient(90deg,#e8d58a,#fff4c2,#e8d58a)}
 .modebar{display:flex;justify-content:center;align-items:stretch;gap:8px;margin:0 0 8px}
+.modebar .seg button,.btn2.demo{white-space:nowrap}
 /* お手本ボタン: 再生中はピンク */
 .btn2.demo{font-size:13px;font-weight:700;padding:6px 14px}
 .btn2.demo.on{background:linear-gradient(180deg,#f2f0f3,#c9c5cc);border-color:#d6d2d8;color:#141212}
@@ -170,7 +179,13 @@ details[open] summary::after{content:" ▲"}
 .lcd{flex:1;min-width:0;align-self:stretch;position:relative;overflow:hidden;border-radius:6px;border:3px solid #2d2626;box-shadow:0 0 0 1px #6e6060,inset 0 0 16px rgba(0,0,0,.95);background:#0a0705;padding:5px}
 .lcd::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,0) 38%);pointer-events:none}
 .lcd canvas{display:block;width:100%;height:100%}
-@media (max-width:420px){.order{gap:10px;padding:8px}.mini{grid-template-columns:repeat(3,42px);gap:4px}.mini .cell img{width:40px;height:30px}
+@media (max-width:420px){.modebar{gap:6px}.modebar .seg button{padding:7px 9px;font-size:13px;white-space:nowrap}.btn2.demo{padding:6px 9px;white-space:nowrap}.order{gap:10px;padding:8px}.order{margin-bottom:6px}.mini{grid-template-columns:repeat(3,42px);gap:4px;padding:4px}.mini .col{grid-template-rows:repeat(3,27px)}.mini .cell img{width:38px;height:24px}
+@media (max-width:350px){.modebar{gap:4px}.modebar .seg button{padding:7px 6px;font-size:12px}.btn2.demo{padding:6px 6px;font-size:12px}}
+/* 背の低いスマホ（iPhone SE など）: 指示パネル・ランプ・ボタンをさらに詰める */
+@media (max-width:480px) and (max-height:640px){header{margin-bottom:6px}.modebar{margin-bottom:6px}.modebar .seg button{padding-top:5px;padding-bottom:5px}.btn2.demo{padding-top:4px;padding-bottom:4px}
+  .order{padding:5px 8px}.mini .col{grid-template-rows:repeat(3,21px)}.mini .cell img{width:34px;height:18px}
+  .cab{padding:6px 0 6px}.results{padding-top:6px}.res{height:32px}
+  .ctrl{margin-top:6px;padding:6px 8px 4px;gap:6px}.stop .cap{width:52px;height:52px}.stop .cap i{left:14px;right:14px;top:8px;height:9px}.lever{height:42px}.lever .lvt{font-size:16px}}
   /* スマホ: ストップボタンと START をひと回り小さく、操作パネルも詰める */
   .ctrl{gap:8px 6px;margin-top:10px;padding:10px 8px 6px}
   .stop .cap{width:60px;height:60px}
@@ -184,10 +199,10 @@ details[open] summary::after{content:" ▲"}
 <div class="wrap">
   <header>
     <h1>ビタ押しトレーナー</h1>
-    <div class="target"><span id="tgtPre">狙い: </span><b id="tgtLabel">-</b></div>
+    <div class="status" id="status"></div>
   </header>
 
-  <div class="modebar"><div class="seg" id="optMode"><button data-v="practice">練習</button><button data-v="game">ゲーム</button><button data-v="chal">チャレンジ</button></div><button class="btn2 demo" id="demo">お手本</button></div>
+  <div class="modebar"><div class="seg" id="optMode"><button data-v="practice">練習</button><button data-v="game">ゲーム</button><button data-v="chal">チャレンジ</button><button data-v="ta">タイムアタック</button></div><button class="btn2 demo" id="demo">お手本</button></div>
   <div class="order" id="order"><div class="mini" id="mini"></div><div class="lcd" id="lcd"><canvas id="lcdCv"></canvas></div></div>
   <div class="cab">
     <canvas id="cv"></canvas>
@@ -206,11 +221,11 @@ details[open] summary::after{content:" ▲"}
   <!-- チャレンジの結果 -->
   <div class="ovl hide" id="chalRes">
     <div class="card">
-      <div class="ck">チャレンジ結果</div>
+      <div class="ck" id="crTitle">チャレンジ結果</div>
       <div class="rank" id="crRank">-</div>
-      <div class="score"><span id="crScore">0</span><small>点</small></div>
+      <div class="score"><span id="crScore">0</span><small id="crUnit">点</small></div>
       <div class="crow">
-        <div><b id="crBita">0</b><span>ビタ / 20</span></div>
+        <div><b id="crBita">0</b><span id="crBitaL">ビタ / 20</span></div>
         <div><b id="crPerf">0</b><span>PERFECT</span></div>
         <div><b id="crCombo">0</b><span>最大連続</span></div>
       </div>
@@ -292,20 +307,22 @@ const mod = (a, n) => ((a % n) + n) % n;
 const wrapC = x => x - N * Math.round(x / N);
 
 // ===== 設定・記録 =====
-const DEF = {mode: 'practice', target: '7', row: 'mid', rpm: 80, assist: true, blur: true, slip: false, auto: false, sound: true, fx: true, latency: 0, reels: [true, true, true]};
+const DEF = {mode: 'practice', target: '7', row: 'mid', rpm: 80, assist: false, blur: true, slip: false, auto: false, sound: true, fx: true, latency: 0, reels: [true, true, true]};
 let S = Object.assign({}, DEF, load('bita_settings'));
 if (S.target !== 'random' && !TARGETS.includes(S.target)) S.target = DEF.target; // 旧バージョンの設定を移行
 let ST = Object.assign(newStats(), load('bita_stats'));
 if (!ST.ch) ST.ch = {best: 0, plays: 0};
-function newStats() { return {n: 0, b: 0, per: [[0, 0], [0, 0], [0, 0]], hist: [0, 0, 0, 0, 0, 0, 0], streak: 0, best: 0, recent: [], games: 0, gamesAll: 0, g: {n: 0, ok: 0, streak: 0, best: 0}, ch: {best: 0, plays: 0}}; }
+if (!ST.ta) ST.ta = {best: 0, plays: 0};
+function newStats() { return {n: 0, b: 0, per: [[0, 0], [0, 0], [0, 0]], hist: [0, 0, 0, 0, 0, 0, 0], streak: 0, best: 0, recent: [], games: 0, gamesAll: 0, g: {n: 0, ok: 0, streak: 0, best: 0}, ch: {best: 0, plays: 0}, ta: {best: 0, plays: 0}}; }
 function load(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
 function save() { try { localStorage.setItem('bita_settings', JSON.stringify(S)); localStorage.setItem('bita_stats', JSON.stringify(ST)); } catch (e) {} }
 
 // ===== 状態 =====
 const reels = STRIPS.map(strip => ({strip, state: 'stopped', s0: 0, t0: 0, v: 0, stopS: Math.floor(Math.random() * N), bounceT: -1e9, result: null}));
 let game = null; // {target,row,off,msK}
-const isGame = () => S.mode === 'game' || S.mode === 'chal';   // チャレンジはゲームモードの指示を20回
-let chal = null;   // チャレンジの途中経過 {n, score, bita, perfect, combo, maxCombo, done}
+const isGame = () => S.mode === 'game' || S.mode === 'chal' || S.mode === 'ta';   // チャレンジとタイムアタックはゲームモードの指示を使う
+const isRun = () => S.mode === 'chal' || S.mode === 'ta';   // 点数を数えるモード（速度80回転固定・お手本なし）
+let chal = null;   // チャレンジ・タイムアタックの途中経過 {kind, n, tries, score, bita, perfect, combo, maxCombo, done, end}
 let chalLast = null, chalLock = false;   // 終わったチャレンジの結果と、結果を閉じるまでレバーを止める印
 let dirty = true;
 
@@ -341,16 +358,22 @@ const anyMoving = () => reels.some(r => r.state !== 'stopped');
 function lever(demo) {
   if (anyMoving() || chalLock) return;
   demo = demo === true;
-  initAudio();
   const t = performance.now();
-  if (S.mode === 'chal' && (!chal || chal.done)) chal = {n: 0, score: 0, bita: 0, perfect: 0, combo: 0, maxCombo: 0, done: false};
-  if (S.mode === 'chal') chal.n++;
-  const rpm = S.mode === 'chal' ? CHAL_RPM : S.rpm;
+  if (S.mode === 'ta' && chal && !chal.done && t >= chal.end) return;   // 時間切れ（結果を出す直前）
+  initAudio();
+  if (isRun() && (!chal || chal.done)) {
+    chal = {kind: S.mode, n: 0, tries: 0, score: 0, bita: 0, perfect: 0, combo: 0, maxCombo: 0, done: false};
+    if (S.mode === 'ta') { chal.end = t + TA_MS; taStart(); }
+  }
+  if (isRun()) chal.n++;
+  const rpm = isRun() ? CHAL_RPM : S.rpm;
   const msK = 60000 / (rpm * N);
   if (isGame()) {
     // ゲームモード: 毎ゲーム「どこかのリールの枠内のどこかの段に 7 か BAR をビタ」の指示。3リールとも回す
-    const row = ['top', 'mid', 'bot'][rnd(3)];
-    game = {target: GTARGETS[rnd(GTARGETS.length)], row, off: ROWOFF[row], msK, used: [true, true, true], res: [], oreel: rnd(3)};
+    // タイムアタックは手早く回せるよう、指示リールだけ回す
+    const row = ['top', 'mid', 'bot'][rnd(3)], oreel = rnd(3);
+    const used = S.mode === 'ta' ? [0, 1, 2].map(i => i === oreel) : [true, true, true];
+    game = {target: GTARGETS[rnd(GTARGETS.length)], row, off: ROWOFF[row], msK, used, res: [], oreel};
   } else {
     const target = S.target === 'random' ? TARGETS[rnd(TARGETS.length)] : S.target;
     game = {target, row: S.row, off: ROWOFF[S.row], msK, used: S.reels.slice(), res: [], oreel: -1};
@@ -418,7 +441,8 @@ function press(i, ts, auto) {
       if (koma === 0) { G.ok++; G.streak++; G.best = Math.max(G.best, G.streak); } else G.streak = 0;
       save();
     }
-    if (S.mode === 'chal' && !game.demo) chalScore(koma, perfect);
+    if (isRun() && !game.demo) chalScore(koma, perfect);
+    renderStatus();
     renderResult(i); updateButtons();
     stopSound();
     if (koma === 0) {
@@ -446,6 +470,12 @@ function onReelStopped() {
     const r = reels[game.oreel].result;
     updateButtons();
     if (S.mode === 'chal' && chal && chal.n >= CHAL_N && !chal.done) { chalFinish(); return; }
+    if (S.mode === 'ta' && chal && !chal.done) {   // タイムアタック: 時間内なら自動で次の指示
+      if (performance.now() >= chal.end) { chalFinish(); return; }
+      const c = chal, wait = r && r.koma === 0 && S.fx ? 450 : 250;
+      setTimeout(() => { if (chal === c && !c.done && !anyMoving()) lever(); }, wait);
+      return;
+    }
     if (S.auto) setTimeout(() => { if (!anyMoving()) lever(); }, 900);
     return;
   }
@@ -483,13 +513,13 @@ function renderStats() {
 // 7セグ表示（2桁）。点いていないセグもうっすら見せる
 const SEG7 = {'0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '-': 'g', ' ': ''};
 const SEGR = {a: [4, 1, 12, 3], b: [16, 4, 3, 12], c: [16, 18, 3, 12], d: [4, 30, 12, 3], e: [1, 18, 3, 12], f: [1, 4, 3, 12], g: [4, 15.5, 12, 3]};
-function segSvg(txt) {
+function segSvg(txt, n = 2) {
   let h = '';
-  [...txt.padStart(2, ' ')].slice(-2).forEach((ch, k) => {
+  [...txt.padStart(n, ' ')].slice(-n).forEach((ch, k) => {
     const on = SEG7[ch] || '';
     for (const s in SEGR) { const [x, y, w, hh] = SEGR[s]; h += `<rect class="${on.includes(s) ? 'on' : 'off'}" x="${x + k * 24}" y="${y}" width="${w}" height="${hh}" rx="1.2"/>`; }
   });
-  return `<svg class="sg" viewBox="-2 0 48 34" aria-hidden="true"><g transform="skewX(-7) translate(4 0)">${h}</g></svg>`;
+  return `<svg class="sg" viewBox="-2 0 ${n * 24} 34" aria-hidden="true"><g transform="skewX(-7) translate(4 0)">${h}</g></svg>`;
 }
 // リール下のランプ: ビタは「0」でランプ点灯、外れたらズレたコマ数（早いときはマイナス）
 function renderResult(i) {
@@ -515,18 +545,42 @@ function renderResult(i) {
 // ===== 描画 =====
 const cv = $('cv'), ctx = cv.getContext('2d', {alpha: true});
 let W = 0, H = 0, WIN = 0, PEEK = 0, DPR = 1, rw = 0, ch = 0, pad = 16, gap = 8;
+let sizeKey = '';   // いまのリールの大きさ（同じなら resize で作り直さない）
+const CELL = 0.72;   // 1コマの縦/横。実機の図柄規格（横35mm以上×縦25mm以上）とほぼ同じ1.4:1
 let sprites = {}, glows = {}, shade = null;
 
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 3);
+  cv.style.width = '';   // 一度もとの幅に戻して測る
   W = cv.clientWidth;
   rw = (W - pad * 2 - gap * 2) / 3;
-  ch = Math.round(rw * 0.72);
-  WIN = ch * 3; PEEK = Math.round(ch * .45); H = PEEK + WIN + PEEK;   // 上ののぞき窓＋表示窓＋下ののぞき窓
+  ch = Math.round(rw * CELL);
+  // のぞき窓（表示窓の上下に見える前後の図柄）はふだん0.45コマ。枠上・枠下を狙う練習では減らさない
+  let peek = 0.45;
+  // スマホ: レバーの下端まで画面に収める。1コマの比率は変えず、まずのぞき窓を減らし、それでも入らなければリールの幅を狭める
+  if (W < 480) {
+    const vh = document.documentElement.clientHeight;
+    const fixed = $('lever').getBoundingClientRect().bottom + scrollY - cv.getBoundingClientRect().height;   // リール以外の高さ
+    const room = vh - fixed - 8;
+    const edge = !isGame() && (S.row === 'over' || S.row === 'under');
+    if (!edge && ch * (3 + 2 * peek) > room) peek = Math.max(0.25, (room / ch - 3) / 2);
+    if (ch * (3 + 2 * peek) > room) {
+      ch = Math.max(Math.round(W * 0.6 / 3 * CELL), Math.floor(room / (3 + 2 * peek)));   // 幅は最小でもとの6割
+      rw = ch / CELL;
+      W = Math.round(rw * 3 + gap * 2 + pad * 2);
+      cv.style.width = W + 'px';
+    }
+  }
+  document.querySelector('.results').style.maxWidth = cv.style.width ? W + 'px' : '';   // ランプもリールの下にそろえる
+  WIN = ch * 3; PEEK = Math.round(ch * peek); H = PEEK + WIN + PEEK;   // 上ののぞき窓＋表示窓＋下ののぞき窓
+  // 大きさが変わらなければ作り直さない（スマホのツールバーの出入りやモード切り替えで何度も呼ばれる）
+  const key = [W, H, ch, DPR].join();
+  if (key === sizeKey) return;
+  sizeKey = key;
   cv.style.height = H + 'px';
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   buildSprites();
-  renderReelTable();
+  renderReelTable(); renderStatus();
   dirty = true;
 }
 // 図柄の画像URL。作り直すと重いので、図柄を作り直したときだけ作る
@@ -593,11 +647,13 @@ function trimBox(im) {
   } catch (e) {}
   return {sx: 0, sy: 0, sw: w, sh: h};
 }
+let imgTimer = 0;
 for (const k in (window.IMG_SRC || {})) {
   const im = new Image();
   im.onload = () => {
     im.trim = trimBox(im);   // 透明な余白を除いた範囲（図柄ごとの余白の差で大きさがばらつかないように）
-    if (rw) { buildSprites(); stripKey = ''; renderReelTable(); dirty = true; }
+    // 7枚がほぼ同時に読み込まれるので、作り直しは最後にまとめて1回だけ
+    if (rw && !imgTimer) imgTimer = setTimeout(() => { imgTimer = 0; buildSprites(); stripKey = ''; renderReelTable(); renderStatus(); dirty = true; }, 0);
   };
   im.src = window.IMG_SRC[k];
   SYM_IMG[k] = im;
@@ -606,9 +662,9 @@ for (const k in (window.IMG_SRC || {})) {
 function drawSymbol(g, code, w, h) {
   const im = SYM_IMG[code];
   if (im && im.complete && im.naturalWidth) {
-    // 7・BAR はコマ幅いっぱいの横長、小役は小さめに収める
+    // 7・BAR はコマいっぱい近くまで（上下のすき間を実機くらいに）。小役は幅7割・高さ7割強の枠に収めて大きさをそろえる
     const wide = code === '7' || code === 'S' || code === 'B';
-    const bw = wide ? w * .9 : h * .79, bh = wide ? h * .9 : h * .79;
+    const bw = wide ? w * .94 : w * .7, bh = wide ? h * .84 : h * .72;
     const t = im.trim || {sx: 0, sy: 0, sw: im.naturalWidth, sh: im.naturalHeight};
     const sc = Math.min(bw / t.sw, bh / t.sh);
     const dw = t.sw * sc, dh = t.sh * sc;
@@ -1206,18 +1262,29 @@ function renderOrder() {
   if (!on) lcdShow('idle');
   else if (!reels[game.oreel].result) lcdShow('ready', 'READY');
 }
-function setText() {
-  renderOrder();
-  $('demo').disabled = S.mode === 'chal';
-  $('tgtPre').textContent = S.mode === 'chal' ? '' : '狙い: ';
-  if (S.mode === 'chal') {
-    $('tgtLabel').textContent = `${chal ? chal.n : 0}/${CHAL_N}回・${chal ? chal.score : 0}点`;
-  } else if (isGame()) {
-    $('tgtLabel').textContent = game && game.oreel >= 0 ? `${REELNAME[game.oreel]}・${SYM[game.target]}・${ROWNAME[game.row]}` : 'ゲームモード';
+// 右上の表示。中身が変わったときだけ書き換える（タイムアタック中は0.1秒ごとに呼ばれる）
+let statusKey = '';
+const meter = (label, val, n, unit) => `<div class="meter"><span class="ml">${label}</span>${segSvg(String(val), n)}${unit ? `<span class="mu">${unit}</span>` : ''}</div>`;
+function renderStatus() {
+  let h;
+  if (S.mode === 'ta') {
+    const c = chal, left = !c ? TA_MS : c.done ? 0 : Math.max(0, c.end - performance.now());
+    h = meter('残り', Math.ceil(left / 1000), 2, '秒') + meter('ビタ', Math.min(99, c ? c.bita : 0), 2);
+  } else if (S.mode === 'chal') {
+    h = meter('回数', chal ? chal.n : 0, 2, '/' + CHAL_N) + meter('点数', chal ? chal.score : 0, 4);
+  } else if (S.mode === 'game') {
+    h = meter('連続', Math.min(99, ST.g.streak), 2) + meter('最高', Math.min(99, ST.g.best), 2);
   } else {
     const tg = game ? game.target : S.target, row = game ? game.row : S.row;
-    $('tgtLabel').textContent = (tg === 'random' ? 'ランダム' : SYM[tg]) + ' / ' + ROWNAME[row];
+    const sym = tg !== 'random' && sprites[tg] ? `<img src="${symURL(tg)}" alt="${SYM[tg]}">` : `<b>${tg === 'random' ? 'ランダム' : SYM[tg]}</b>`;
+    h = `<div class="aim"><span class="ml">狙い</span>${sym}<b>${ROWNAME[row]}</b></div>`;
   }
+  if (h !== statusKey) { $('status').innerHTML = h; statusKey = h; }
+}
+function setText() {
+  renderOrder();
+  $('demo').disabled = isRun();
+  renderStatus();
   const msK = 60000 / (S.rpm * N);
   $('spdInfo').textContent = `${S.rpm}回転・1コマ ${msK.toFixed(1)}ms`;
   $('latInfo').textContent = `${S.latency >= 0 ? '+' : ''}${S.latency}ms`;
@@ -1242,10 +1309,10 @@ $('optTarget').innerHTML = TARGETS.map(k => `<option value="${k}">${SYM[k]}</opt
 $('optMode').onclick = e => {
   const v = e.target.dataset.v; if (!v || v === S.mode) return;
   if (anyMoving()) return;   // リールが止まってから切り替える
-  S.mode = v; game = null; chal = null; chalLock = false; $('chalRes').classList.add('hide'); reels.forEach(r => r.result = null); changed();
+  S.mode = v; game = null; chal = null; chalLock = false; $('chalRes').classList.add('hide'); reels.forEach(r => r.result = null); changed(); resize();
 };
 $('optTarget').onchange = e => { S.target = e.target.value; if (!anyMoving()) game = null; changed(); };
-$('optRow').onclick = e => { const v = e.target.dataset.v; if (v) { S.row = v; if (!anyMoving()) game = null; changed(); } };
+$('optRow').onclick = e => { const v = e.target.dataset.v; if (v) { S.row = v; if (!anyMoving()) game = null; changed(); if (!anyMoving()) resize(); } };
 $('optReels').onclick = e => {
   const i = e.target.dataset.i; if (i === undefined) return;
   const nx = S.reels.slice(); nx[+i] = !nx[+i]; if (!nx.some(Boolean)) return;
@@ -1263,7 +1330,7 @@ $('calib').onclick = () => {
   const a = avgMs(); if (a === null) return;   // 記録がない
   S.latency = Math.max(-30, Math.min(80, Math.round(S.latency + a))); changed();
 };
-$('reset').onclick = () => { if (confirm('成績をリセットしますか？')) { ST = newStats(); save(); renderStats(); } };
+$('reset').onclick = () => { if (confirm('成績をリセットしますか？')) { ST = newStats(); save(); renderStats(); renderStatus(); } };
 
 // ===== チャレンジ =====
 // ゲームモードの指示を20回。速度は80回転で固定（誰がやっても同じ条件で比べられるように）
@@ -1271,8 +1338,33 @@ $('reset').onclick = () => { if (confirm('成績をリセットしますか？')
 const CHAL_N = 20, CHAL_RPM = 80;
 const CHAL_RANKS = [[3500, 'S'], [2500, 'A'], [1500, 'B'], [800, 'C'], [0, 'D']];
 const chalRank = sc => CHAL_RANKS.find(([min]) => sc >= min)[1];
+// タイムアタック: 60秒でビタを何回決めるか。速度は80回転で固定。ランクはビタの回数で決める
+const TA_MS = 60000;
+const TA_RANKS = [[30, 'S'], [22, 'A'], [15, 'B'], [8, 'C'], [0, 'D']];   // 機械で毎回ビタにすると60秒で57回前後
+const taRank = n => TA_RANKS.find(([min]) => n >= min)[1];
+const isTA = c => c && c.kind === 'ta';
+const chalValue = c => isTA(c) ? c.bita : c.score;   // 比べる値（タイムアタックはビタの回数）
+let taTimer = 0;
+function taStart() { clearInterval(taTimer); taTimer = setInterval(taTick, 100); }
+function taTick() {
+  const c = chal;
+  if (S.mode !== 'ta' || !c || c.done) { clearInterval(taTimer); return; }
+  renderStatus();
+  const now = performance.now();
+  if (now < c.end) return;
+  clearInterval(taTimer);
+  if (!anyMoving()) { chalFinish(); return; }
+  // 回っているリールはその場で止める（判定しない）。止まったら onReelStopped で結果を出す
+  reels.forEach((r, i) => {
+    if (r.state !== 'spin') return;
+    r.stopS = Math.ceil(spinPos(r, now) - 1e-9); r.state = 'stopping'; r.result = {skip: true}; renderResult(i);
+  });
+  updateButtons(); dirty = true;
+}
 function chalScore(koma, perfect) {
   const c = chal; if (!c) return;
+  if (isTA(c) && performance.now() >= c.end) return;   // 時間切れのあとの押しは数えない
+  c.tries++;
   if (koma === 0) {
     c.score += 100 + (perfect ? 50 : 0) + Math.min(c.combo, 10) * 10;
     c.bita++; if (perfect) c.perfect++;
@@ -1284,20 +1376,25 @@ function chalScore(koma, perfect) {
   setText();
 }
 function chalFinish() {
-  const c = chal; c.done = true; c.rank = chalRank(c.score);
-  chalLast = c; chalLock = true;
-  const prev = ST.ch.best;
-  ST.ch.plays++; if (c.score > prev) ST.ch.best = c.score;
+  const c = chal; c.done = true;
+  const ta = isTA(c), v = chalValue(c), rec = ta ? ST.ta : ST.ch, unit = ta ? 'ビタ' : '点';
+  c.rank = ta ? taRank(v) : chalRank(v);
+  chalLast = c; chalLock = true; setText();
+  const prev = rec.best;
+  rec.plays++; if (v > prev) rec.best = v;
   save();
   // ビタの光が終わってから結果を出す
   setTimeout(() => {
     if (!chalLock) return;
+    $('crTitle').textContent = ta ? 'タイムアタック結果' : 'チャレンジ結果';
+    $('crUnit').textContent = unit;
+    $('crBitaL').textContent = ta ? `ビタ / ${c.tries}回` : `ビタ / ${CHAL_N}`;
     $('crRank').textContent = c.rank;
-    $('crScore').textContent = c.score.toLocaleString();
+    $('crScore').textContent = v.toLocaleString();
     $('crBita').textContent = c.bita; $('crPerf').textContent = c.perfect; $('crCombo').textContent = c.maxCombo;
     const best = $('crBest');
-    best.classList.toggle('new', c.score > prev);
-    best.textContent = c.score > prev ? '自己ベスト更新！' : `自己ベスト ${prev.toLocaleString()}点`;
+    best.classList.toggle('new', v > prev);
+    best.textContent = v > prev ? '自己ベスト更新！' : `自己ベスト ${prev.toLocaleString()}${unit}`;
     $('chalRes').classList.remove('hide');
   }, 1300);
 }
@@ -1309,7 +1406,9 @@ $('crAgain').onclick = () => { chalClose(); chal = null; game = null; reels.forE
 function shareURL() { return /^https?:$/.test(location.protocol) ? location.origin + location.pathname : ''; }
 function shareText() {
   const c = chalLast;
-  return `ビタ押しチャレンジ ランク${c.rank} ${c.score.toLocaleString()}点\n20回中${c.bita}ビタ・最大${c.maxCombo}連続\n#ビタ押しトレーナー` + (shareURL() ? '\n' + shareURL() : '');
+  const head = isTA(c) ? `ビタ押しタイムアタック ランク${c.rank} 60秒で${c.bita}ビタ\n${c.tries}回中${c.bita}ビタ・最大${c.maxCombo}連続`
+    : `ビタ押しチャレンジ ランク${c.rank} ${c.score.toLocaleString()}点\n20回中${c.bita}ビタ・最大${c.maxCombo}連続`;
+  return head + '\n#ビタ押しトレーナー' + (shareURL() ? '\n' + shareURL() : '');
 }
 // 7セグの数字を描く（左上 x,y、1桁の高さ h）
 function drawSeg(g, txt, x, y, h, on, off) {
@@ -1325,7 +1424,7 @@ function drawSeg(g, txt, x, y, h, on, off) {
   });
 }
 function chalCard() {
-  const c = chalLast, W = 1200, Hh = 630;
+  const c = chalLast, W = 1200, Hh = 630, ta = isTA(c);
   const cv2 = document.createElement('canvas'); cv2.width = W; cv2.height = Hh;
   const g = cv2.getContext('2d');
   const jp = '"Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif';
@@ -1334,8 +1433,8 @@ function chalCard() {
   g.strokeStyle = '#4a4545'; g.lineWidth = 6; g.beginPath(); g.roundRect(28, 28, W - 56, Hh - 56, 28); g.stroke();
   // 見出し
   g.fillStyle = '#d6d2d8'; g.fillRect(80, 82, 8, 40);
-  g.fillStyle = '#fff'; g.font = `800 40px ${jp}`; g.textBaseline = 'middle'; g.fillText('ビタ押しチャレンジ', 108, 104);
-  g.fillStyle = '#a89a9a'; g.font = `500 26px ${jp}`; g.textAlign = 'right'; g.fillText('20回・80回転', W - 80, 104); g.textAlign = 'left';
+  g.fillStyle = '#fff'; g.font = `800 40px ${jp}`; g.textBaseline = 'middle'; g.fillText(ta ? 'ビタ押しタイムアタック' : 'ビタ押しチャレンジ', 108, 104);
+  g.fillStyle = '#a89a9a'; g.font = `500 26px ${jp}`; g.textAlign = 'right'; g.fillText(ta ? '60秒・80回転' : '20回・80回転', W - 80, 104); g.textAlign = 'left';
   // ランク（金色のランプ）
   const rx = 80, ry = 170, rs = 300;
   const lamp = g.createRadialGradient(rx + rs / 2, ry + rs / 2, 10, rx + rs / 2, ry + rs / 2, rs * .7);
@@ -1347,13 +1446,13 @@ function chalCard() {
   const sx = 440, sy = 180;
   g.fillStyle = '#0a0707'; g.beginPath(); g.roundRect(sx, sy, 680, 150, 14); g.fill();
   g.strokeStyle = '#2d2626'; g.lineWidth = 3; g.stroke();
-  const digits = String(c.score).padStart(4, ' ').slice(-4);
+  const digits = String(chalValue(c)).padStart(4, ' ').slice(-4);
   g.shadowColor = 'rgba(255,50,30,.8)'; g.shadowBlur = 10;
   drawSeg(g, digits, sx + 70, sy + 22, 106, '#ff3a2a', '#2a1616');
   g.shadowBlur = 0;
-  g.fillStyle = '#a89a9a'; g.font = `600 30px ${jp}`; g.fillText('点', sx + 610, sy + 112);
+  g.fillStyle = '#a89a9a'; g.font = `600 30px ${jp}`; g.fillText(ta ? 'ビタ' : '点', ta ? sx + 596 : sx + 610, sy + 112);
   // 内訳
-  const items = [[`${c.bita}/20`, 'ビタ'], [String(c.perfect), 'PERFECT'], [String(c.maxCombo), '最大連続']];
+  const items = [[`${c.bita}/${ta ? c.tries : CHAL_N}`, ta ? 'ビタ/挑戦' : 'ビタ'], [String(c.perfect), 'PERFECT'], [String(c.maxCombo), '最大連続']];
   items.forEach(([v, k], i) => {
     const bx = sx + i * 232, by = 360;
     g.fillStyle = '#151212'; g.beginPath(); g.roundRect(bx, by, 216, 110, 12); g.fill();
@@ -1367,11 +1466,12 @@ function chalCard() {
   return cv2;
 }
 const cardBlob = () => new Promise(res => chalCard().toBlob(res, 'image/png'));
+const cardName = () => isTA(chalLast) ? 'bita-timeattack.png' : 'bita-challenge.png';
 $('crShare').onclick = async () => {
   if (!chalLast) return;
   const text = shareText();
   try {
-    const file = new File([await cardBlob()], 'bita-challenge.png', {type: 'image/png'});
+    const file = new File([await cardBlob()], cardName(), {type: 'image/png'});
     // スマホ: 共有メニューで画像と文章をまとめて渡す
     if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], text}); return; }
   } catch (e) { if (e && e.name === 'AbortError') return; }
@@ -1381,7 +1481,7 @@ $('crShare').onclick = async () => {
 $('crSave').onclick = async () => {
   if (!chalLast) return;
   const url = URL.createObjectURL(await cardBlob());
-  const a = document.createElement('a'); a.href = url; a.download = 'bita-challenge.png'; a.click();
+  const a = document.createElement('a'); a.href = url; a.download = cardName(); a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 };
 
@@ -1398,7 +1498,7 @@ function bitaTime(i, tmin) {
   return r.t0 + RAMP / 2 + (best - r.s0) / r.v;
 }
 function runDemo() {
-  if (anyMoving() || S.mode === 'chal') return;
+  if (anyMoving() || isRun()) return;
   initAudio();
   lever(true);
   const g = game, o = g.oreel;
@@ -1436,7 +1536,7 @@ window.addEventListener('keydown', e => {
   }
 });
 document.addEventListener('dblclick', e => e.preventDefault());
-window.addEventListener('resize', resize);
+window.addEventListener('resize', () => { if (cv.clientWidth === W && anyMoving()) return; resize(); });
 
 syncSettingsUI(); resize(); renderStats(); for (let i = 0; i < 3; i++) renderResult(i); updateButtons();
 requestAnimationFrame(frame);
