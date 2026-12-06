@@ -178,7 +178,7 @@ details[open] summary::after{content:" ▲"}
 /* ドットマトリクス液晶（文字は canvas に点で描く） */
 .lcd{flex:1;min-width:0;align-self:stretch;position:relative;overflow:hidden;border-radius:6px;border:3px solid #2d2626;box-shadow:0 0 0 1px #6e6060,inset 0 0 16px rgba(0,0,0,.95);background:#0a0705;padding:5px}
 .lcd::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,0) 38%);pointer-events:none}
-.lcd canvas{display:block;width:100%;height:100%}
+.lcd canvas{position:absolute;left:5px;top:5px;width:calc(100% - 10px);height:calc(100% - 10px)}/* 液晶の高さはミニ筐体に合わせる（絵の大きさで枠が伸びないように） */
 @media (max-width:420px){.modebar{gap:6px}.modebar .seg button{padding:7px 9px;font-size:13px;white-space:nowrap}.btn2.demo{padding:6px 9px;white-space:nowrap}.order{gap:10px;padding:8px}.order{margin-bottom:6px}.mini{grid-template-columns:repeat(3,42px);gap:4px;padding:4px}.mini .col{grid-template-rows:repeat(3,27px)}.mini .cell img{width:38px;height:24px}
 @media (max-width:350px){.modebar{gap:4px}.modebar .seg button{padding:7px 6px;font-size:12px}.btn2.demo{padding:6px 6px;font-size:12px}}
 /* 背の低いスマホ（iPhone SE など）: 指示パネル・ランプ・ボタンをさらに詰める */
@@ -555,21 +555,27 @@ function resize() {
   W = cv.clientWidth;
   rw = (W - pad * 2 - gap * 2) / 3;
   ch = Math.round(rw * CELL);
-  // のぞき窓（表示窓の上下に見える前後の図柄）はふだん0.45コマ。枠上・枠下を狙う練習では減らさない
+  // のぞき窓（表示窓の上下に見える前後の図柄）はふだん0.45コマ
   let peek = 0.45;
   // スマホ: レバーの下端まで画面に収める。1コマの比率は変えず、まずのぞき窓を減らし、それでも入らなければリールの幅を狭める
+  // モードでリールの大きさが変わらないよう、いつも指示パネルが出ているとき（ゲーム系のモード）の高さで決める
   if (W < 480) {
-    const vh = document.documentElement.clientHeight;
-    const fixed = $('lever').getBoundingClientRect().bottom + scrollY - cv.getBoundingClientRect().height;   // リール以外の高さ
+    const vh = document.documentElement.clientHeight, od = $('order'), hid = !od.classList.contains('show');
+    const other = () => $('lever').getBoundingClientRect().bottom + scrollY - cv.getBoundingClientRect().height;   // リール以外の高さ
+    const now = other();
+    if (hid) od.classList.add('show');
+    const fixed = other();
+    if (hid) od.classList.remove('show');
     const room = vh - fixed - 8;
-    const edge = !isGame() && (S.row === 'over' || S.row === 'under');
-    if (!edge && ch * (3 + 2 * peek) > room) peek = Math.max(0.25, (room / ch - 3) / 2);
+    if (ch * (3 + 2 * peek) > room) peek = Math.max(0.25, (room / ch - 3) / 2);
     if (ch * (3 + 2 * peek) > room) {
       ch = Math.max(Math.round(W * 0.6 / 3 * CELL), Math.floor(room / (3 + 2 * peek)));   // 幅は最小でもとの6割
       rw = ch / CELL;
       W = Math.round(rw * 3 + gap * 2 + pad * 2);
       cv.style.width = W + 'px';
     }
+    // 枠上・枠下を狙う練習は、指示パネルのぶん空いている高さでのぞき窓を広げる（図柄の大きさはそのまま）
+    if (!isGame() && (S.row === 'over' || S.row === 'under')) peek = Math.max(peek, Math.min(0.45, ((vh - now - 8) / ch - 3) / 2));
   }
   document.querySelector('.results').style.maxWidth = cv.style.width ? W + 'px' : '';   // ランプもリールの下にそろえる
   WIN = ch * 3; PEEK = Math.round(ch * peek); H = PEEK + WIN + PEEK;   // 上ののぞき窓＋表示窓＋下ののぞき窓
@@ -1245,8 +1251,7 @@ function renderOrder() {
   const gm = isGame();
   $('order').classList.toggle('show', gm);
   $('rowTarget').classList.toggle('hide', gm); $('rowRow').classList.toggle('hide', gm);
-  if (!gm) return;
-  // ミニ筐体: 指示リールだけ明るく、指示段に図柄の画像を置く
+  // ミニ筐体（隠れているモードでも中身は作っておく。resize が出ているときの高さを測るため）: 指示リールだけ明るく、指示段に図柄の画像を置く
   const on = game && game.oreel >= 0, img = on && sprites[game.target] ? symURL(game.target) : '';
   let h = '';
   for (let c = 0; c < 3; c++) {
@@ -1258,6 +1263,7 @@ function renderOrder() {
     h += '</div>';
   }
   $('mini').innerHTML = h;
+  if (!gm) return;
   // 液晶: 指示前は何も出さず、指示中は狙う図柄の色で「READY」。結果表示中は上書きしない
   if (!on) lcdShow('idle');
   else if (!reels[game.oreel].result) lcdShow('ready', 'READY');
