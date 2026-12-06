@@ -8,9 +8,13 @@ $map = [ordered]@{ '7' = 'red7.png'; 'S' = 'white7.png'; 'B' = 'bar.png'; 'E' = 
 $parts = @()
 foreach ($k in $map.Keys) {
   $f = Join-Path (Join-Path $root 'img') $map[$k]
+  # 同じ名前の .webp があればそちらを使う（tools/to-webp.mjs で作る。PNG の約5分の1の大きさ）
+  $w = [IO.Path]::ChangeExtension($f, '.webp')
+  $mime = 'image/png'
+  if (Test-Path $w) { $f = $w; $mime = 'image/webp' }
   if (Test-Path $f) {
     $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($f))
-    $parts += "'$k':'data:image/png;base64,$b64'"
+    $parts += "'$k':'data:$mime;base64,$b64'"
   } else {
     Write-Warning "見つかりません: $f（この図柄はベクター描画のまま）"
   }
